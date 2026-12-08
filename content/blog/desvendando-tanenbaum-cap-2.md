@@ -1,290 +1,246 @@
 ---
-title: "Desvendando Tanenbaum: Cap. 2 – Sinais, Meios e Transmissão de Dados"
-date: 2026-11-01T13:00:00-03:00
+title: "Desvendando Tanenbaum: Cap. 2 – A Camada Física: Sinais, Meios e Infraestrutura de Transmissão"
+date: 2026-12-08T01:00:00-03:00
 draft: false
-series:
-  - "Desvendando Tanenbaum"
+series: ["Desvendando Tanenbaum"]
 tags:
-  - "redes-de-computadores"
-  - "tanenbaum"
-  - "camada-fisica"
-  - "transmissao-de-dados"
-  - "fibra-optica"
-  - "modulacao-digital"
-  - "multiplexacao"
-summary: "Uma exploração didática da camada física, dos limites impostos aos canais de comunicação e das tecnologias que transportam bits por cobre, fibra óptica e ondas eletromagnéticas."
+  - redes-de-computadores
+  - tanenbaum
+  - camada-fisica
+  - transmissao-de-dados
+  - fibra-optica
+  - modulacao-digital
+  - multiplexacao
+  - pstn
+  - redes-celulares
+  - satelites
+summary: "Um guia técnico completo da Camada Física segundo Tanenbaum (6ª ed.): meios guiados e sem fio, Fourier, Nyquist, Shannon, modulação, multiplexação, PSTN, redes celulares 1G–5G, HFC/DOCSIS, satélites e regulação do espectro."
 ---
 
-> **Aviso e Créditos Acadêmicos:** Este artigo é uma síntese didática e autoral baseada no Capítulo 2 ("A Camada Física") de *Redes de Computadores* (6ª edição), de Andrew S. Tanenbaum, Nick Feamster e David J. Wetherall. O texto organiza e explica os conceitos com palavras próprias, sem substituir a leitura da obra original.
+> **Aviso e Créditos Acadêmicos:** Este artigo é uma síntese didática aprofundada baseada no **Capítulo 2 ("A camada física")** de *Redes de Computadores* (6ª edição), de **Andrew S. Tanenbaum, Nick Feamster e David J. Wetherall** (pp. 57–124). O conteúdo organiza os temas do capítulo com explicações estruturadas, diagramas visuais e tabelas comparativas para estudo e revisão técnica, sem substituir a leitura integral da obra original.
 
-## 1. Bits não atravessam cabos
+## Mapa do Capítulo e Conexão na Pilha
 
-Quando enviamos uma mensagem, assistimos a um vídeo ou abrimos uma página, costumamos imaginar os dados viajando pela rede como uma sequência de zeros e uns. Essa representação é útil para o software, mas não descreve o que realmente atravessa o meio físico.
+Partindo do modelo híbrido de cinco camadas introduzido no Capítulo 1, iniciamos a jornada de baixo para cima pela **camada física** — o alicerce material e teórico das redes de computadores. Seu problema central é definir as interfaces elétricas, ópticas, eletromagnéticas e de sincronização necessárias para transmitir um fluxo bruto de bits de uma máquina para outra através de canais físicos reais.
 
-Cabos não transportam números abstratos. Uma fibra óptica conduz pulsos de luz. Um par de cobre sofre variações de tensão. Uma antena irradia ondas eletromagnéticas. Em todos esses casos, o receptor precisa observar um fenômeno físico e decidir quais símbolos foram enviados.
+Essa camada resolve o desafio de converter informação digital em sinais analógicos (tensões, pulsos de luz, ondas de rádio), transportá-los sob limites físicos intransponíveis (largura de banda, atenuação, distorção e ruído térmico), compartilhar o meio entre múltiplos fluxos por multiplexação e explicar como operam as grandes infraestruturas de acesso e longa distância (telefonia fixa, redes celulares, TV a cabo e satélites).
 
-Essa é a responsabilidade da camada física: estabelecer como os bits serão representados, transmitidos e recuperados por um meio real. O problema parece simples até lembrarmos que nenhum canal é perfeito. Sinais enfraquecem, sofrem distorção, recebem interferência e disputam espaço com outras transmissões.
+> **O que fica em aberto para o Capítulo 3 (Camada de Enlace):** A camada física entrega apenas um fluxo bruto de bits sem garantias de integridade — bits podem chegar invertidos por ruído ou interferência, e o total recebido pode divergir do enviado. Enquadramento, detecção e correção de erros em blocos, controle de fluxo e retransmissões entre nós adjacentes são responsabilidades da camada de enlace.
 
-A tese deste capítulo nasce dessa limitação: **a velocidade de uma rede não depende apenas do processador ou do protocolo, mas das propriedades físicas do canal e das técnicas usadas para aproveitar sua capacidade**.
+---
 
-## 2. Todo sinal complexo é formado por componentes mais simples
+## 1. Meios de Transmissão Guiados
 
-Um pulso quadrado parece uma forma elementar de representar um bit. Na prática, ele resulta da combinação de várias frequências. A análise de Fourier permite decompor uma função periódica em uma soma de senos e cossenos:
+Nos meios guiados, o sinal permanece confinado ao longo de um caminho físico delimitado (fio metálico ou fibra de vidro). A escolha envolve compromissos entre largura de banda (medida em Hz, MHz ou GHz), atraso, custo e facilidade de manutenção. Dependendo do sentido do fluxo, um enlace pode operar em modo **simplex** (unidirecional), **half-duplex** (bidirecional alternado) ou **full-duplex** (bidirecional simultâneo).
 
-$$
-g(t) = \frac{1}{2}c + \sum_{n=1}^{\infty} a_n \sin(2\pi nft) + \sum_{n=1}^{\infty} b_n \cos(2\pi nft)
-$$
+### Armazenamento Persistente (Mídia Física)
+Gravar dados em fitas magnéticas ou discos e transportá-los fisicamente até o destino continua sendo uma alternativa surpreendentemente competitiva em largura de banda bruta.
 
-Nessa expressão, $f = 1/T$ é a frequência fundamental do sinal periódico, enquanto $a_n$ e $b_n$ representam as amplitudes de seus harmônicos.
+> **Exemplo da fonte:** Uma caixa de $60 \times 60 \times 60\text{ cm}$ com 1.000 fitas Ultrium (totalizando 800 TB / 6,4 petabits na conta apresentada pelos autores) entregue em 24 horas nos EUA resulta em largura de banda efetiva superior a **70 Gbps** — ou mais de **1.700 Gbps** se o destino estiver a uma hora de distância. O gargalo é o **atraso** (horas ou dias), o que torna a abordagem inviável para Web, jogos e videoconferência.
 
-O ponto importante para redes não está em decorar a fórmula. Está em perceber que um canal físico não transmite todas essas frequências da mesma forma. Componentes mais altas podem sofrer maior atenuação. Quando parte dos harmônicos desaparece, o pulso recebido perde suas bordas e se torna mais difícil de distinguir.
+### Pares Trançados (UTP e Blindados)
+Dois fios de cobre isolados (~1 mm) são enrolados helicoidalmente para cancelar interferências eletromagnéticas, já que fios paralelos atuariam como antena. O sinal é transportado pela **diferença de potencial (ddp)** entre os dois fios, aumentando a imunidade a ruído externo.
+- Em Ethernet de **100 Mbps**, utilizam-se 2 dos 4 pares (um para cada direção).
+- Em **1 Gbps**, os 4 pares operam simultaneamente nos dois sentidos, exigindo decomposição do sinal transmitido localmente.
+- Até **Cat 5e / Cat 6** usa-se predominantemente **UTP** (*Unshielded Twisted Pair*); a **Cat 7** adiciona blindagem individual em cada par e blindagem global no cabo.
 
-```text
-Sinal ideal                 Depois do canal
+### Cabo Coaxial e Linhas de Energia Elétrica
+- **Cabo coaxial:** Possui núcleo central de cobre, isolante, malha cilíndrica entrelaçada e capa plástica, atingindo até **6 GHz** com excelente imunidade a ruído. Existem dois padrões principais: **50 ohms** (transmissões digitais) e **75 ohms** (transmissões analógicas e TV a cabo, devido ao casamento histórico 4:1 com antenas dipolo de 300 ohms).
+- **Linhas de energia elétrica:** Sobrepõem sinais de dados em MHz à corrente elétrica de 50–60 Hz da fiação doméstica, alcançando pelo menos **500 Mbps**. Como a fiação elétrica não é trançada e aparelhos ligados/desligados geram ruído transitório, os sinais precisam evitar faixas licenciadas (como radioamador).
 
-+-----+     +-----+             /\        /\
-|     |     |     |            /  \      /  \
-+     +-----+     +      ->   /    \____/    \
-```
+### Fibra Óptica
+Um sistema óptico é composto por fonte de luz (**LED** ou **laser semicondutor**), meio de transmissão (núcleo de sílica envolvido por revestimento de menor índice de refração e capa plástica) e detector (**fotodiodo**). A luz permanece confinada no núcleo por **reflexão total interna** sempre que incide na fronteira núcleo/revestimento acima do ângulo crítico.
 
-A **largura de banda analógica** descreve a faixa de frequências que o canal consegue transportar sem atenuação excessiva. Ela é medida em hertz. Isso não deve ser confundido com a taxa de dados, medida em bits por segundo. Uma grandeza descreve o espectro disponível; a outra, a quantidade de informação digital transmitida.
+![Fibra Óptica: Reflexão Total Interna e Modos de Propagação](/images/tanenbaum-cap-2/fibra-optica-reflexao.svg)
 
-> **Exemplo da fonte:** O capítulo analisa a transmissão do caractere ASCII `b`, representado por `01100010`, por uma linha telefônica de largura de banda limitada. Conforme a taxa aumenta, menos harmônicos conseguem atravessar o canal e a forma de onda recebida se torna mais difícil de reconhecer.
+- **Fibra multimodo:** Núcleo com diâmetro superior a $50\ \mu\text{m}$; múltiplos raios ricocheteiam em ângulos distintos (modos), causando dispersão modal; alcance de até ~15 km.
+- **Fibra monomodo (modo único):** Núcleo de $8\text{ a }10\ \mu\text{m}$ (poucos comprimentos de onda), atuando como guia de onda em linha reta; atinge **100 Gbps por 100 km sem amplificação**.
+- **Três bandas infravermelhas de operação** (25.000 a 30.000 GHz cada): **0,85 µm** (maior atenuação, curtas distâncias, lasers de arseneto de gálio), **1,30 µm** e **1,55 µm** (perda inferior a 5% por km; a banda de 1,55 µm permite amplificadores ópticos dopados com érbio — EDFA). A atenuação é expressa em decibéis por quilômetro: para um fator de potência de 2, tem-se $10\log_{10} 2 = 3\text{ dB}$.
+- **Conexões e sintonia:** Conectores mecânicos perdem 10% a 20% da luz; junções mecânicas em luva (~5 min) perdem cerca de 10%; uniões por fusão produzem emendas quase invisíveis. A sintonia de comprimento de onda emprega interferômetros de **Fabry-Perot** ou **Mach-Zehnder**.
+- **Gargalo eletrônico e trade-offs:** O tempo de resposta do fotodiodo limita um único canal a cerca de 100 Gbps, exigindo múltiplos canais paralelos. Em campo, fibras terrestres a 1 m de profundidade sofrem danos por retroescavadeiras e roedores; cabos submarinos enfrentam redes de pesca e até lulas gigantes. Além disso, a fibra é mais frágil a curvaturas, unidirecional por natureza e possui interfaces mais caras que o cobre.
 
-(Tanenbaum, Feamster e Wetherall, 6ª ed., Seção 2.4, pp. 69–73)
-
-### Nyquist mostra que até um canal ideal tem limite
-
-Mesmo sem ruído, um canal com largura de banda finita não comporta variações arbitrariamente rápidas. Para um canal passa-baixas de largura de banda $B$ que utiliza $V$ níveis discretos, o limite de Nyquist é:
-
-$$
-\text{Taxa máxima} = 2B\log_2 V
-$$
-
-Aqui, $B$ é medido em hertz e $V$ indica quantos níveis distintos podem representar símbolos. Ao aumentar $V$, cada símbolo passa a carregar mais bits. O ganho, porém, tem custo: níveis mais próximos são mais difíceis de distinguir quando há ruído.
-
-### Shannon inclui o ruído que existe no mundo real
-
-Canais reais estão sujeitos a ruído. Shannon relacionou a largura de banda $B$ e a razão entre a potência do sinal $S$ e a potência do ruído $N$:
-
-$$
-C = B\log_2\left(1 + \frac{S}{N}\right)
-$$
-
-A capacidade $C$ é expressa em bits por segundo. A relação sinal-ruído também pode aparecer em decibéis:
-
-$$
-\operatorname{SNR}_{dB} = 10\log_{10}\left(\frac{S}{N}\right)
-$$
-
-Nyquist e Shannon respondem a perguntas diferentes. Nyquist mostra o efeito da largura de banda e do número de níveis em um canal ideal. Shannon estabelece o teto teórico de um canal ruidoso. Nenhuma das fórmulas entrega automaticamente a velocidade de uma rede real, pois implementações ainda enfrentam codificação, interferência, erros e limitações de hardware.
-
-## 3. Cobre e fibra resolvem o mesmo problema de formas diferentes
-
-Um meio guiado direciona o sinal por um caminho físico. Par trançado, cabo coaxial e fibra óptica pertencem a essa categoria, mas suas propriedades diferem bastante.
-
-### O trançamento do cobre não é decorativo
-
-O par trançado utiliza dois condutores isolados enrolados um ao redor do outro. O receptor observa a diferença de potencial entre eles. Como interferências externas tendem a afetar os dois fios de modo semelhante, parte do ruído comum pode ser cancelada.
-
-```text
-Fio A   /\/\/\/\/\/\/\
-Fio B   \/\/\/\/\/\/\/
-```
-
-Categorias diferentes impõem requisitos distintos de construção, frequência e blindagem. O número estampado no cabo não é uma promessa isolada de velocidade. Distância, conectores, instalação e interferência também influenciam o enlace.
-
-O cabo coaxial organiza os condutores de forma concêntrica: um condutor central, uma camada isolante e uma blindagem externa. Essa geometria oferece maior proteção contra interferência e tornou o coaxial importante em sistemas de televisão a cabo e redes HFC (*Hybrid Fiber-Coaxial*).
-
-### Na fibra, a informação viaja como luz
-
-Uma fibra óptica possui um núcleo cercado por um revestimento de menor índice de refração. Em condições adequadas, a luz permanece confinada no núcleo por reflexão total interna.
-
-```text
-Revestimento
-================================================
-   \      /\      /\      /\      /
-----\----/--\----/--\----/--\----/---- Núcleo
-     \  /    \  /    \  /    \  /
-================================================
-Revestimento
-```
-
-Na fibra multimodo, diferentes trajetórias podem chegar em momentos ligeiramente diferentes, causando dispersão modal. Na monomodo, o núcleo estreito restringe a propagação e reduz esse efeito, favorecendo distâncias maiores e taxas elevadas.
-
-As janelas ópticas também importam porque a atenuação varia com o comprimento de onda. A escolha da fonte luminosa, do detector e da faixa de operação depende do compromisso entre custo, distância e capacidade.
-
-| Critério | Par trançado | Coaxial | Fibra óptica |
+| Critério | Par Trançado (UTP Cat 5e/6/7) | Cabo Coaxial (50 / 75 ohms) | Fibra Óptica (Monomodo / Multimodo) |
 |---|---|---|---|
-| Sinal | Elétrico | Elétrico | Óptico |
-| Interferência eletromagnética | Suscetível | Menor devido à blindagem | Imune ao acoplamento eletromagnético |
-| Instalação | Simples e barata | Mais rígida | Exige maior precisão |
-| Alcance típico | Curto | Curto a metropolitano | Longo |
-| Capacidade potencial | Moderada | Alta | Muito alta |
+| **Princípio físico** | Diferença de potencial (ddp) em fios de cobre trançados | Condutor central de cobre + malha cilíndrica isolante | Pulsos de luz confinados por reflexão total interna |
+| **Largura de banda típica** | Dezenas a centenas de MHz | Até 6 GHz | 25.000 a 30.000 GHz por banda infravermelha (0,85 / 1,30 / 1,55 µm) |
+| **Espaçamento de repetidores** | Alguns quilômetros (~100 m em LANs) | Maior que par trançado | ~50 km em linhas longas (até 100 km a 100 Gbps em monomodo) |
+| **Imunidade a ruído / EMI** | Moderada (melhora com blindagem na Cat 7) | Excelente imunidade ao ruído | Total (imune a picos de tensão, EMI e corrosão química) |
+| **Aplicação principal** | Circuitos terminais (Cat 3), LANs Ethernet | Redes HFC de TV a cabo / DOCSIS (75 ohms) | *Backbones* de longa distância, FTTH/PON, LANs de alta velocidade |
 
-A fibra não é automaticamente a melhor escolha em qualquer cenário. Ela oferece grande capacidade e baixa atenuação, mas interfaces ópticas, emendas e manutenção exigem ferramentas e conhecimentos específicos.
+---
 
-(Tanenbaum, Feamster e Wetherall, 6ª ed., Seção 2.1, pp. 57–64)
+## 2. Transmissão Sem Fio e Propagação pelo Espectro
 
-## 4. O ar é um meio compartilhado e imprevisível
+Além de viabilizar a mobilidade, a transmissão sem fio supera obstáculos geográficos (montanhas, florestas, pântanos) onde cabos são inviáveis. A comunicação digital moderna sem fio remonta ao projeto **ALOHA** (década de 1970, Norman Abramson, Universidade do Havaí).
 
-No cabo, o sinal permanece relativamente confinado. No rádio, a energia se espalha pelo ambiente, encontra obstáculos e pode chegar ao receptor por caminhos diferentes.
-
-Frequência e comprimento de onda estão relacionados por:
+### O Espectro Eletromagnético
+Elétrons em movimento irradiam ondas eletromagnéticas que se propagam no vácuo à velocidade da luz ($c \approx 3 \times 10^8\text{ m/s}$, ou ~30 cm/ns; no cobre ou na fibra, cerca de $2/3$ desse valor). Frequência ($f$) e comprimento de onda ($\lambda$) obedecem à relação fundamental:
 
 $$
 \lambda f = c
 $$
 
-Nessa equação, $\lambda$ é o comprimento de onda, $f$ é a frequência e $c$ é a velocidade de propagação da luz no meio. Frequências diferentes apresentam comportamentos distintos de propagação e exigem antenas, potências e técnicas de modulação adequadas.
+Como regra prática, com $\lambda$ em metros e $f$ em MHz, temos $\lambda f \approx 300$ (por exemplo, $100\text{ MHz} \Rightarrow \lambda \approx 3\text{ m}$; $1.000\text{ MHz} \Rightarrow \lambda \approx 0{,}3\text{ m}$). A ITU classifica o espectro em bandas de **LF** (*Low Frequency*) até **THF** (*Tremendously High Frequency*). Rádio, micro-ondas, infravermelho e luz visível são moduláveis para comunicação; já ultravioleta, raios X e raios gama são difíceis de modular, não atravessam prédios e são perigosos aos seres vivos.
 
-Ondas de rádio em faixas mais baixas podem contornar obstáculos ou acompanhar melhor a superfície terrestre. Micro-ondas tendem a exigir linha de visada e permitem feixes mais direcionais. Infravermelho e luz visível oferecem comunicação localizada, mas são bloqueados por obstáculos opacos.
+![Espectro Eletromagnético e Modos de Propagação Sem Fio](/images/tanenbaum-cap-2/espectro-propagacao.svg)
 
-### O mesmo sinal pode chegar várias vezes
+### Espalhamento Espectral e UWB
+Enquanto transmissões de banda estreita ($\Delta f / f \ll 1$) priorizam eficiência espectral, técnicas de espectro espalhado sacrificam largura de banda para ganhar resistência a interferências e desvanecimento por múltiplos caminhos:
+- **FHSS (*Frequency Hopping Spread Spectrum*):** O transmissor salta entre frequências centenas de vezes por segundo seguindo uma sequência pseudoaleatória; ideal para bandas ISM congestionadas e resistência à obstrução.
+- **DSSS (*Direct Sequence Spread Spectrum*):** Multiplica o sinal de dados por uma sequência de código, espalhando-o por uma banda larga e permitindo compartilhamento simultâneo (base do CDMA, 3G, GPS e antigo 802.11b).
+- **UWB (*Ultra-WideBand*):** Utiliza pulsos curtos de baixíssima densidade de potência ocupando pelo menos **500 MHz** (ou 20% da frequência central). Entrega centenas de Mbps em curtas distâncias coexistindo abaixo do piso de ruído, além de permitir localização de alta precisão.
 
-Em ambientes urbanos e internos, uma onda reflete em paredes, solo e objetos. O receptor recebe versões atrasadas do mesmo sinal. Dependendo da fase, elas podem se reforçar ou se cancelar. Esse fenômeno é o desvanecimento por múltiplos caminhos, ou *multipath fading*.
+### Comportamento Físico por Faixa do Espectro
+- **Rádio (VLF, LF, MF, HF, VHF):** Ondas omnidirecionais que penetram prédios. Enquanto nos meios guiados a atenuação cai por fração fixa por distância (ex.: 20 dB por 100 m no par trançado), no espaço livre cai cerca de **6 dB cada vez que a distância dobra**. Em VLF/LF/MF propagam-se como **ondas terrestres** (até ~1.000 km; rádio AM usa MF). Em HF e VHF, atingem a **ionosfera** (100–500 km de altura) e são refratadas de volta à Terra, permitindo alcance intercontinental.
+- **Micro-ondas (> 100 MHz):** Propagam-se em linha reta e podem ser focalizadas por antenas parabólicas. Como a curvatura da Terra exige visada direta, torres de 100 m precisam de repetidores a cada ~80 km. Sofrem **enfraquecimento por múltiplos caminhos** (*multipath fading*) e, acima de **4 GHz**, absorção pela chuva (operadoras costumam manter 10% dos canais como reserva).
+- **Infravermelho:** Curto alcance, barato e direcional (controles remotos), porém bloqueado por objetos sólidos.
+- **Luz no espaço livre (Laser):** Enlaces ponto a ponto entre telhados com altíssima largura de banda, baixo custo e sem necessidade de licença (FCC).
 
-```text
-Transmissor ------ caminho direto ------> Receptor
-     \                                  /
-      \---- reflexão em obstáculo ------/
-```
+> **Exemplo da fonte:** Em uma conferência na Europa, um enlace a laser entre dois prédios funcionou perfeitamente à noite, mas falhou pontualmente às 9h da manhã nos três dias seguintes: o calor do sol gerou correntes de convecção térmica sobre o telhado, desviando o feixe laser do fotodetector.
 
-A potência também diminui com a distância. No espaço livre, a densidade de potência se espalha por uma área cada vez maior. Isso ajuda a explicar por que alcance, frequência, obstáculos e potência de transmissão precisam ser analisados em conjunto.
+---
 
-### Espalhar o espectro pode aumentar a robustez
+## 3. De Formas de Onda a Bits: Teoria, Modulação e Multiplexação
 
-No FHSS (*Frequency Hopping Spread Spectrum*), transmissor e receptor alternam frequências segundo uma sequência compartilhada. Uma interferência estreita pode afetar alguns saltos sem impedir toda a comunicação.
-
-No DSSS (*Direct Sequence Spread Spectrum*), cada bit é combinado com uma sequência mais rápida de *chips*, espalhando sua energia por uma banda maior. A técnica permite recuperar o sinal conhecido mesmo na presença de interferência.
-
-A banda ultralarga, ou UWB (*Ultra-Wideband*), emprega pulsos curtos distribuídos por uma faixa extensa. Sua resolução temporal favorece aplicações de localização e medição de distância.
-
-(Tanenbaum, Feamster e Wetherall, 6ª ed., Seções 2.2 e 2.3, pp. 64–69)
-
-## 5. Modulação é a arte de representar bits em sinais
-
-A camada física precisa escolher quais mudanças observáveis transportarão a informação. Pode alterar nível elétrico, amplitude, frequência, fase ou uma combinação dessas propriedades.
-
-### Banda base usa o próprio nível do sinal
-
-Na transmissão em banda base, o sinal ocupa frequências próximas de zero. Códigos de linha determinam como bits se transformam em níveis e transições.
-
-No NRZ (*Non-Return-to-Zero*), níveis diferentes representam valores binários. O método é simples, mas sequências longas sem transições dificultam a recuperação do relógio.
-
-No NRZI (*Non-Return-to-Zero Inverted*), uma transição representa determinado valor. Codificações em blocos, como 4B/5B, substituem grupos de bits por símbolos escolhidos para garantir transições suficientes.
-
-O objetivo não é apenas representar zeros e uns. Um código de linha também precisa equilibrar sincronização, largura de banda, componente contínua e tolerância a erros.
-
-### Banda passante modifica uma portadora
-
-Quando o canal opera em torno de uma faixa de frequência específica, os dados modulam uma portadora. ASK altera a amplitude, FSK altera a frequência e PSK altera a fase.
-
-No QPSK (*Quadrature Phase Shift Keying*), quatro fases representam quatro símbolos, permitindo dois bits por símbolo. A QAM (*Quadrature Amplitude Modulation*) combina amplitude e fase. Uma constelação com mais pontos carrega mais bits por símbolo, mas exige melhor relação sinal-ruído para que o receptor diferencie pontos próximos.
-
-```text
-Q
-^       *       *
-|
-|
-+-----------------> I
-|
-|       *       *
-```
-
-A taxa de símbolos, medida em baud, indica quantos símbolos são enviados por segundo. Se cada símbolo representa $k$ bits, então:
+### Análise de Fourier e Limites de Nyquist e Shannon
+Qualquer sinal periódico $g(t)$ de período $T$ e frequência fundamental $f = 1/T$ pode ser decomposto por uma **Série de Fourier** em soma de senos e cossenos de frequências harmônicas:
 
 $$
-\text{taxa de bits} = \text{taxa de símbolos} \times k
+g(t) = \frac{1}{2}c + \sum_{n=1}^{\infty} a_n \sin(2\pi n f t) + \sum_{n=1}^{\infty} b_n \cos(2\pi n f t)
 $$
 
-Aumentar os bits por símbolo melhora a eficiência espectral, mas reduz a margem contra ruído. Modulações modernas adaptam esse compromisso conforme a qualidade do canal.
+Canais físicos atuam como filtros passa-baixas com frequência de corte $f_c$ (ponto de $-3\text{ dB}$, onde a potência cai pela metade). Harmônicos acima de $f_c$ são atenuados, arredondando pulsos quadrados. No exemplo clássico do livro, ao enviar o caractere ASCII `"b"` (`01100010`) por uma linha telefônica de ~3 kHz a 9.600 bps (primeiro harmônico em 1.200 Hz), apenas 2 harmônicos atravessam o canal; a 38.400 bps, nenhum harmônico passa.
 
-### Multiplexação faz vários fluxos dividirem o mesmo meio
+Dois teoremas estabelecem os limites matemáticos da transmissão:
 
-A multiplexação permite compartilhar infraestrutura:
+1. **Teorema de Nyquist (canal sem ruído):** Para largura de banda $B$ (Hz) e $V$ níveis discretos de sinal (exigindo $2B$ amostras/s):
+   $$
+   \text{Taxa máxima} = 2B \log_2 V \text{ bits/s}
+   $$
+   *(Um canal sem ruído de 3 kHz com sinal binário $V=2$ limita-se a 6.000 bps.)*
 
-- FDM separa usuários por faixas de frequência;
-- TDM separa usuários por intervalos de tempo;
-- WDM separa fluxos ópticos por comprimentos de onda;
-- OFDM divide o canal em várias subportadoras ortogonais.
+2. **Capacidade de Shannon (canal com ruído térmico):** Relaciona $B$ à relação sinal-ruído $S/N$ (em decibéis, $\text{SNR}_{\text{dB}} = 10\log_{10}(S/N)$):
+   $$
+   C = B \log_2\left(1 + \frac{S}{N}\right) \text{ bits/s}
+   $$
+   *(Exemplo da fonte: uma linha ADSL com $B \approx 1\text{ MHz}$ e $\text{SNR} = 40\text{ dB}$, isto é, $S/N = 10.000$, tem teto teórico pouco acima de 13 Mbps — na prática especificada em até 12 Mbps.)*
 
-| Técnica | Recurso dividido | Ideia central |
+### Modulação Digital: Banda Base e Banda Passante
+A modulação converte bits em fenômenos físicos mensuráveis. Na **banda base** (frequências próximas de zero), utilizam-se códigos de linha; na **banda passante**, os dados modulam amplitude (**ASK**), frequência (**FSK**), fase (**BPSK / QPSK**) ou amplitude e fase simultaneamente (**QAM**).
+
+![Modulação Digital: Códigos de Linha e Diagramas de Constelação](/images/tanenbaum-cap-2/codigos-linha-constelacao.svg)
+
+- **NRZ (*Non-Return-to-Zero*):** Tensão positiva = 1, negativa = 0; simples, mas sequências longas de bits iguais causam perda de *clock* e desequilíbrio de componente CC.
+- **NRZI (*NRZ Inverted*):** Uma transição representa 1; ausência de transição representa 0 (usado em USB).
+- **Manchester:** Faz XOR do *clock* com os dados; garante sincronização em todo bit, mas exige o dobro de largura de banda (100% de *overhead*; Ethernet clássica).
+- **Bipolar / AMI (*Alternate Mark Inversion*):** `0` = 0 V; `1` alterna entre $+V$ e $-V$ para manter equilíbrio CC.
+- **4B/5B, 8B/10B e Embaralhamento (*Scrambling*):** Mapeiam blocos para garantir transições com baixo *overhead* (20% no 4B/5B) ou aplicam XOR com sequência pseudoaleatória (sem *overhead* de banda) para espalhar energia espectral.
+- **Constelações QPSK e QAM:** No QPSK (4 fases), cada símbolo leva 2 bits; no QAM-16 são 4 bits/símbolo e no QAM-64 são 6 bits/símbolo. O **Código Gray** atribui bits de modo que pontos vizinhos na constelação difiram por apenas 1 bit, minimizando erros quando há ruído.
+
+### Multiplexação: FDM, OFDM, TDM, CDMA e WDM
+Para compartilhar um mesmo meio físico entre múltiplos fluxos sem interferência destrutiva, a camada física emprega cinco abordagens principais:
+
+![Multiplexação: FDM, OFDM, TDM e WDM](/images/tanenbaum-cap-2/multiplexacao-fdm-ofdm-tdm-wdm.svg)
+
+- **FDM:** Divide o espectro em subfaixas separadas por **bandas de proteção** (*guard bands*).
+- **OFDM:** Usa dezenas ou centenas de subportadoras matematicamente ortogonais (o pico de uma coincide com o zero das vizinhas), dispensando bandas de proteção; base do Wi-Fi 802.11, 4G, DOCSIS 3.1 e ADSL (sob o nome DMT).
+- **TDM vs. STDM:** No TDM, usuários revezam-se em *slots* fixos síncronos (T1/E1, SONET, GSM); no **STDM** (*Statistical TDM*), a alocação ocorre sob demanda (base da comutação de pacotes).
+- **WDM / DWDM:** Versão óptica da FDM na fibra. O DWDM comprime o espaçamento para até 12,5 GHz, suportando até **320 canais por fibra** com amplificadores ópticos a cada 1.000 km.
+- **CDMA:** Cada estação recebe uma **sequência de chips** bipolar ($\pm 1$) de tamanho $m$ ortogonal às demais (como os códigos de Walsh):
+  $$
+  S \cdot T \equiv \frac{1}{m} \sum_{i=1}^{m} S_i T_i = 0, \qquad S \cdot S = 1, \qquad S \cdot \overline{S} = -1
+  $$
+  Os sinais somam-se linearmente no canal; o receptor recupera o bit de uma estação calculando o produto interno normalizado entre o sinal composto e a sequência dessa estação.
+
+---
+
+## 4. A Rede Pública de Telefonia Comutada — PSTN
+
+Estender cabos privados por vias públicas é caro e geralmente ilegal, razão pela qual redes de longa distância historicamente apoiaram-se na **PSTN** (*Public Switched Telephone Network*), concebida originalmente para voz analógica (~3.100 Hz). O comprimento somado de todos os circuitos terminais do planeta equivale a cerca de mil viagens de ida e volta da Terra à Lua.
+
+### O Circuito Terminal: Modems, ADSL e Fibra Óptica (PON)
+- **Modems telefônicos:** Limitados a 3.100 Hz; alcançam **56 kbps** (contra 33,6 kbps entre dois modems analógicos) porque a ponta do ISP conecta-se digitalmente à estação final, eliminando o ruído de quantização de um dos trechos (8.000 amostras/s $\times$ 7 bits úteis + 1 de controle nos EUA = 56.000 bps).
+- **xDSL / ADSL:** Divide 1,1 MHz do par trançado em **256 subcanais de 4.312,5 Hz** via DMT/OFDM. Um divisor analógico junto ao **NID** (*Network Interface Device*) separa voz (**POTS**, 0–4 kHz) dos dados (> 26 kHz) encaminhados ao **DSLAM** na central. Evoluiu de ADSL/ADSL2+ (até 24 Mbps) para VDSL2 (até 200/100 Mbps) e **G.fast** com *bonding* e FTTdp (~1 Gbps a 100 m).
+- **FTTX / PON (*Passive Optical Network*):** Variações FTTN, FTTdp, FTTC e **FTTH**. Até ~100 residências compartilham uma fibra até a central por meio de divisores ópticos passivos (sem energia na rua). No padrão **GPON**, o *downstream* é difundido com criptografia (2,4 Gbps) e o *upstream* (1,2 ou 2,4 Gbps até 20 km) é coordenado em fatias de tempo sincronizadas.
+
+### Troncos Digitais (PCM, T1/E1, SONET) e Comutação
+Na estação final, um **codec** digitaliza a voz por **PCM** (*Pulse Code Modulation*): 8.000 amostras/s (a cada $125\ \mu\text{s}$) quantizadas em 8 bits com escala logarítmica (*companding* $\mu$-law ou A-law, padrão ITU G.711), gerando **64 kbps**.
+- **T1 e E1:** O tronco **T1** multiplexa 24 canais de 8 bits + 1 bit de enquadramento = 193 bits a cada $125\ \mu\text{s}$ (**1,544 Mbps**). O padrão europeu **E1** agrupa 32 canais (30 dados + 2 sinalização) = **2,048 Mbps**.
+- **SONET / SDH:** Transmite quadros síncronos de **810 bytes** (9 linhas $\times$ 90 colunas: 3 colunas de *overhead* de seção/linha + 87 colunas do *Synchronous Payload Envelope* — SPE) a cada $125\ \mu\text{s}$, definindo a taxa base **STS-1 / OC-1 = 51,84 Mbps** brutos (49,536 Mbps úteis), escalando até **OC-768 / STM-256 = 39.813,12 Mbps**.
+
+![PSTN: Arquitetura ADSL e Comutação de Circuitos vs. Pacotes](/images/tanenbaum-cap-2/pstn-adsl-comutacao.svg)
+
+| Critério | Comutação de Circuitos | Comutação de Pacotes |
 |---|---|---|
-| FDM | Frequência | Cada fluxo ocupa uma subfaixa |
-| TDM | Tempo | Cada fluxo usa intervalos determinados |
-| WDM | Comprimento de onda | Diferentes cores compartilham a fibra |
-| OFDM | Subportadoras ortogonais | Vários canais estreitos operam em paralelo |
+| **Configuração de chamadas** | Obrigatória (estabelecimento prévio) | Não necessária |
+| **Caminho físico dedicado** | Sim | Não |
+| **Cada pacote segue a mesma rota** | Sim | Não |
+| **Os pacotes chegam em ordem** | Sim | Não |
+| **A falha de um switch é fatal** | Sim | Não |
+| **Largura de banda disponível** | Fixa | Dinâmica |
+| **Momento de possível congestionamento** | Durante a configuração | Em todos os pacotes |
+| **Largura de banda potencialmente desperdiçada** | Sim | Não |
+| **Transmissão *store-and-forward*** | Não | Sim |
+| **Tarifação tradicional** | Por minuto | Por byte |
 
-No CDMA (*Code Division Multiple Access*), vários transmissores podem compartilhar tempo e frequência usando sequências de chips distintas. Se as sequências forem ortogonais, o receptor consegue projetar o sinal combinado sobre o código desejado e recuperar a contribuição de uma estação.
+---
 
-Para sequências $S$ e $T$ de comprimento $m$, a ortogonalidade pode ser expressa como:
+## 5. Redes Celulares, Redes por Cabo e Satélites
 
-$$
-S \cdot T = \frac{1}{m}\sum_{i=1}^{m} S_iT_i = 0
-$$
+![Redes Celulares, Espectro HFC/DOCSIS e Órbitas de Satélites](/images/tanenbaum-cap-2/celulas-hfc-satelites.svg)
 
-O resultado zero indica que uma sequência não contribui para a correlação da outra. Em sistemas reais, sincronização, potência e propagação tornam o problema mais complexo do que o caso matemático ideal.
+### Redes de Telefonia Móvel (1G a 5G)
+Para contornar a escassez do espectro licenciado, redes móveis dividem o território em **células** (modeladas como hexágonos) com **reutilização de frequências** em células não adjacentes e subdivisão em **microcélulas** em áreas densas. Durante o deslocamento, ocorre o **handoff** (*hard handoff* desconecta antes de reconectar; *soft handoff* conecta à nova estação antes de soltar a antiga), enquanto o **paging** localiza o aparelho para entregas de chamada.
 
-(Tanenbaum, Feamster e Wetherall, 6ª ed., Seção 2.4.4, pp. 78–83)
+- **1G (Voz analógica):** AMPS (1983, EUA), células de 10–20 km e canais de 30 kHz.
+- **2G (Voz digital — GSM):** Introduziu compactação, criptografia e SMS. Controlado por **BSC**, **MSC**, **HLR** e **VLR**, o GSM combina FDM e TDM: na faixa de 900 MHz usa 124 pares de canais simplex de 200 kHz, cada qual dividido em 8 *slots* TDM (1 quadro TDM = 4,615 ms; 26 quadros = multiquadro de 120 ms), entregando 13 kbps líquidos para voz.
+- **3G (Voz e dados digitais — WCDMA):** Baseada em CDMA de banda larga (3,84 Mchips/s em canais de 5 MHz). No *uplink* assíncrono, emprega sequências pseudoaleatórias e **controle rápido de potência (1.500 vezes/s)** para neutralizar o problema "perto-longe", além de facilitar *soft handoff*.
+- **4G LTE (Comutação de pacotes):** Elimina a comutação de circuitos, operando sobre o núcleo IP **EPC** (*Evolved Packet Core*: S-GW, MME, P-GW, HSS) com estações **eNodeB** e voz via **VoLTE**.
+- **5G:** Combina células menores, **ondas milimétricas (mmWave, 20–300 GHz)** com antenas altamente direcionais, **Massive MIMO / FD-MIMO** e **fatiamento de rede (*network slicing*)** sobre SDN e NFV, mirando taxas de até 20 Gbps e latência ultrabaixa.
 
-## 6. A última milha revela os compromissos da engenharia
+### Redes por Cabo: HFC e DOCSIS
+Antigas redes unidirecionais de TV por antena comunitária evoluíram para arquiteturas **HFC (*Hybrid Fiber Coax*)**: fibra óptica até nós de bairro e cabo coaxial compartilhado até as residências, gerenciados pelo **CMTS** (*Cable Modem Termination System*) no *headend*.
+- **Alocação espectral (EUA):** 5–42 MHz (*upstream*), 54–550 MHz (canais de TV de 6 MHz e rádio FM) e 550–750+ MHz (*downstream*).
+- **DOCSIS:** Evoluiu até o **DOCSIS 3.1** (OFDM, > 1 Gbps *downstream*) e Full Duplex simétrico. Um canal de 6 MHz entrega ~27 Mbps úteis em QAM-64 e ~39 Mbps úteis em QAM-256.
+- **Meio compartilhado:** Diferentemente do par dedicado da PSTN, vizinhos no mesmo nó de fibra compartilham o coaxial (operadoras fazem divisões de nó para reduzir de ~500 para ~70 casas). No *downstream* não há disputa (pacotes de 204 bytes); no *upstream*, mais ruidoso, o tempo é fatiado em **minislots** TDM disputados via CDMA ou ALOHA com *backoff* exponencial. Como todos recebem os pacotes no cabo, a criptografia bidirecional é obrigatória.
 
-As técnicas anteriores aparecem combinadas nas redes que conectam residências, empresas e dispositivos móveis. Cada arquitetura tenta aproveitar uma infraestrutura existente ou contornar uma limitação física.
+### Satélites de Comunicações (GEO, MEO e LEO)
+Atuam como repetidores orbitais equipados com **transponders** (em modo *bent pipe* ou regeneração digital) para regiões remotas, cobertura móvel e radiodifusão (*broadcast*). Pequenas estações **VSAT** (antenas $\le 1\text{ m}$, ~1 W) costumam comunicar-se entre si passando por um *hub* terrestre de alto ganho.
 
-### A telefonia reaproveitou o cobre
-
-A PSTN (*Public Switched Telephone Network*) foi projetada para voz. O circuito terminal conectava a residência à central por par trançado. Tecnologias xDSL aproveitaram frequências não utilizadas pela telefonia convencional para transportar dados.
-
-No ADSL (*Asymmetric Digital Subscriber Line*), a banda é dividida em vários subcanais. Mais capacidade é destinada ao sentido de recepção porque o uso residencial tradicional costuma exigir mais *download* que *upload*.
-
-Quando a fibra chega à residência, arquiteturas FTTH (*Fiber To The Home*) podem usar redes ópticas passivas. Um divisor óptico compartilha a fibra entre assinantes sem exigir equipamentos eletrônicos ativos em cada ponto da rua.
-
-```text
-OLT ---- fibra ---- divisor passivo ---- ONT 1
-                           |------------- ONT 2
-                           +------------- ONT 3
-```
-
-### TV a cabo virou rede de dados
-
-Redes HFC combinam troncos de fibra com cabos coaxiais no acesso final. O DOCSIS define como modems compartilham esse meio. O tráfego de recepção é distribuído pelo segmento; no sentido de envio, o equipamento central precisa coordenar os assinantes para evitar transmissões simultâneas incompatíveis.
-
-A diferença para um par dedicado é importante: vizinhos conectados ao mesmo segmento coaxial compartilham capacidade. O desempenho percebido depende do provisionamento e da atividade conjunta.
-
-### Mobilidade depende de reutilização e transferência
-
-Redes celulares dividem o território em células. Frequências podem ser reutilizadas em áreas suficientemente separadas, aumentando a capacidade do sistema. Quando o usuário se move, a rede transfere a comunicação entre estações-base por um *handover*.
-
-As gerações celulares mudaram voz, dados e núcleo da rede. Sistemas iniciais priorizavam voz; gerações posteriores incorporaram dados por pacotes; 4G adotou um núcleo baseado em IP. O 5G amplia o uso de múltiplas antenas, células menores e virtualização, mas seus resultados dependem das faixas de frequência e da implantação disponível.
-
-Satélites oferecem outra forma de cobertura. GEO mantém posição aparente fixa, mas a grande distância aumenta o atraso. LEO reduz a distância e a latência de propagação, porém exige constelações e transferências frequentes entre satélites.
-
-(Tanenbaum, Feamster e Wetherall, 6ª ed., Seções 2.5 a 2.8, pp. 83–118)
-
-## 7. Glossário técnico da camada física
-
-| # | Termo | Explicação simples | Significado técnico |
+| Critério | GEO (Geoestacionário) | MEO (Órbita Média) | LEO (Órbita Baixa) |
 |---|---|---|---|
-| 1 | Largura de banda | Faixa de frequências disponível | Intervalo de frequências transmitido pelo canal |
-| 2 | Atenuação | Enfraquecimento do sinal | Redução de potência durante a propagação |
-| 3 | Harmônico | Componente senoidal de um sinal | Frequência múltipla da fundamental |
-| 4 | Baud | Símbolos transmitidos por segundo | Taxa de sinalização do canal |
-| 5 | QAM | Modulação de amplitude e fase | Esquema que representa símbolos em uma constelação |
-| 6 | OFDM | Várias subportadoras em paralelo | Multiplexação por frequências ortogonais |
-| 7 | Reflexão total interna | Luz confinada na fibra | Fenômeno que mantém o feixe dentro do núcleo |
-| 8 | WDM | Várias cores na mesma fibra | Multiplexação por comprimento de onda |
-| 9 | CDMA | Usuários separados por códigos | Acesso múltiplo por sequências de chips |
-| 10 | HFC | Fibra combinada com coaxial | Arquitetura híbrida usada por redes de cabo |
-| 11 | PON | Fibra compartilhada passivamente | Rede óptica com divisores sem alimentação elétrica |
-| 12 | Handover | Transferência entre células | Procedimento de continuidade durante a mobilidade |
+| **Altitude aproximada** | ~35.800 km (Equador) | ~5.000 a 15.000 km (GPS: 20.200 km) | Abaixo de 2.000 km |
+| **Latência ida e volta** | ~270 ms (540 ms via VSAT com *hub*) | 35–85 ms | 40–150 ms (~50 ms típicos) |
+| **Satélites p/ cobertura global** | 3 (exceto polos) | ~10 (~30 no GPS) | Dezenas a centenas (66 Iridium, 48 Globalstar) |
+| **Rastreamento** | Antena fixa (imóvel no céu) | Rastreamento lento (~6 h de período) | Movimento rápido; *handoffs* orbitais frequentes |
+| **Uso típico** | TV por satélite, VSATs rurais | Navegação (GPS) | Voz móvel e *backbone* de Internet (OneWeb, Iridium) |
 
-## 8. A física entrega bits, não significado
+---
 
-A camada física estabelece o terreno sobre o qual todas as outras camadas trabalham. Fourier ajuda a entender a composição dos sinais. Nyquist relaciona largura de banda, símbolos e taxa em um canal ideal. Shannon mostra como o ruído limita a capacidade de um canal real.
+## 6. Comparação de Redes de Acesso e Política na Camada Física
 
-Cobre, fibra e rádio não são apenas meios intercambiáveis. Cada um impõe custos, alcances e formas de interferência. Modulação e multiplexação transformam essas restrições em decisões práticas: quantos bits cabem em cada símbolo, como vários fluxos compartilham o meio e quanto ruído o receptor consegue suportar.
+Escolhas de camada física não são puramente técnicas — elas respondem à confiabilidade em campo, economia de implantação e regulação governamental:
+- **Confiabilidade comparada:** Medições do projeto MBA (FCC) mostram que cabo e DSL já atingem ao menos "dois noves" (99% de disponibilidade), aproximando-se dos históricos "cinco noves" da telefonia fixa; satélite e redes sem fio metropolitanas apresentam menor disponibilidade.
+- **Alocação do espectro:** Coordenada globalmente pela **ITU-R**, mas decidida por agências nacionais (como a FCC nos EUA), que realizam leilões bilionários (bandas 5G em 24–49 GHz e Banda C 3,7–4,2 GHz) e mantêm faixas não licenciadas como **ISM** (902–928 MHz, 2,4 GHz), **U-NII** (5 GHz), **60 GHz** (absorção pelo oxigênio limitando o alcance) e *white spaces* (~700 MHz). Tecnologias como **LTE-U** exigem regras de convivência justa com o Wi-Fi.
+- **Política celular e telefônica:** A padronização única do 1G nos EUA garantiu *roaming* nacional imediato, enquanto a fragmentação europeia só foi superada com o GSM no 2G. Nos EUA, o desmembramento da AT&T em 1984 criou **LATAs**, **LECs** e **IXCs**, posteriormente abertos à concorrência cruzada pelo *Telecommunications Act* de 1996, além do surgimento de operadoras virtuais (**MVNOs**). Hoje, debates regulatórios incluem vulnerabilidades no protocolo **SS7** e a distinção legal entre voz e SMS.
 
-Ainda assim, receber uma sequência de bits não significa receber uma mensagem correta. A camada física não delimita sozinha onde um bloco começa, não garante que todos os bits estejam certos e não impede que um transmissor rápido sobrecarregue o receptor. Esses problemas pertencem à camada de enlace.
+---
 
-> **Nota de Conclusão do Estudo:** A camada física converte informação digital em fenômenos mensuráveis e determina os limites básicos de capacidade, alcance e confiabilidade do canal. Compreender sinais, meios, modulação e multiplexação prepara o estudo da camada de enlace, responsável por organizar o fluxo bruto em quadros e lidar com erros e controle de transmissão.
+## 7. Glossário Técnico da Camada Física
+
+| # | Termo Técnico | Definição Técnica Fiel à Fonte | Exemplo ou Aplicação no Livro |
+|---|---|---|---|
+| 1 | **Largura de banda** | Faixa de frequências transmitidas sem forte atenuação (Hz), ou taxa máxima de dados (bits/s). | Linha telefônica limitada a 3.100 Hz; canal ADSL com ~1 MHz. |
+| 2 | **SNR (*Signal-to-Noise Ratio*)** | Razão entre potência do sinal ($S$) e ruído térmico ($N$), expressa em dB ($10\log_{10} S/N$). | Linha ADSL curta com SNR de 40 dB ($S/N = 10.000$). |
+| 3 | **Taxa Baud** | Número de variações do sinal físico ou símbolos transmitidos por segundo em um canal. | Modem a 2.400 bauds carregando múltiplos bits por símbolo. |
+| 4 | **QAM** | Modulação em banda passante que varia simultaneamente amplitude e fase em uma constelação. | QAM-16, QAM-64 e QAM-256 em redes DOCSIS e ADSL. |
+| 5 | **OFDM** | Multiplexação que divide a banda em subportadoras estreitas e ortogonais sem bandas de proteção. | Wi-Fi 802.11, 4G LTE, DOCSIS 3.1 e ADSL (DMT). |
+| 6 | **CDMA** | Espectro espalhado onde múltiplas estações compartilham a banda com sequências de chips ortogonais. | Redes celulares 3G (WCDMA) e sistema GPS. |
+| 7 | **PCM** | Digitalização de voz a 8.000 amostras/s ($125\ \mu\text{s}$) com quantização logarítmica de 8 bits (64 kbps). | *Codecs* das estações finais da PSTN (ITU G.711). |
+| 8 | **SONET** | Padrão TDM síncrono óptico com quadros de 810 bytes a cada $125\ \mu\text{s}$ (OC-1 = 51,84 Mbps). | Troncos de fibra óptica de longa distância de operadoras. |
+| 9 | **HFC** | Arquitetura a cabo combinando troncos de fibra até nós de bairro e coaxial até as residências. | Acesso banda larga via padrão DOCSIS. |
+| 10 | **Handoff (Handover)** | Transferência de uma conexão móvel ativa entre estações-base durante o deslocamento do usuário. | *Soft handoff* em redes CDMA 3G e *hard handoff* em FDM. |
+
+---
+
+> **Síntese de Fechamento:** A camada física estabelece que toda comunicação digital depende da conversão de bits em sinais analógicos sobre meios guiados ou não guiados, sob limites matemáticos intransponíveis impostos por Fourier, Nyquist e Shannon. Códigos de linha, modulação multinível (QAM), multiplexação (FDM, OFDM, TDM, CDMA, WDM) e grandes redes de acesso (PSTN/ADSL/PON, 1G–5G, HFC/DOCSIS e satélites) otimizam esse canal físico dentro de restrições econômicas e regulatórias. Como a camada física não garante integridade, delimitação de quadros nem controle de fluxo, esses problemas motivam diretamente o estudo da **Camada de Enlace de Dados** no Capítulo 3.

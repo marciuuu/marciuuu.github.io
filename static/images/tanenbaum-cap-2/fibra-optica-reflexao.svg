@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <rect width="900" height="420" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="450" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Fibra Óptica: Reflexão Total Interna e Modos de Propagação</text>
+
+  <!-- Left Panel: Total Internal Reflection -->
+  <rect x="24" y="54" width="416" height="342" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="232" y="78" text-anchor="middle" font-size="14" font-weight="600" fill="#1e293b">Reflexão Total Interna (Fronteira Núcleo / Revestimento)</text>
+
+  <!-- Cladding / Core boundary -->
+  <rect x="44" y="96" width="376" height="110" fill="#e0f2fe"/>
+  <rect x="44" y="206" width="376" height="120" fill="#dbeafe"/>
+  <line x1="44" y1="206" x2="420" y2="206" stroke="#1e40af" stroke-width="2"/>
+  <text x="54" y="116" font-size="12" font-weight="600" fill="#0369a1">Revestimento (n₂ menor)</text>
+  <text x="54" y="314" font-size="12" font-weight="600" fill="#1e3a8a">Núcleo de Sílica (n₁ maior)</text>
+
+  <!-- Normal line -->
+  <line x1="232" y1="106" x2="232" y2="306" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5,4"/>
+  <text x="238" y="122" font-size="11" fill="#64748b">Normal</text>
+
+  <!-- Ray 1: Refracted (alpha1 < critical) -->
+  <line x1="175" y1="296" x2="232" y2="206" stroke="#d97706" stroke-width="2.2"/>
+  <line x1="232" y1="206" x2="320" y2="128" stroke="#d97706" stroke-width="2.2"/>
+  <polygon points="320,128 308,130 315,139" fill="#d97706"/>
+  <text x="326" y="132" font-size="11" font-weight="600" fill="#b45309">Refração (α₁ &lt; θc)</text>
+
+  <!-- Ray 2: Critical angle -->
+  <line x1="125" y1="296" x2="232" y2="206" stroke="#059669" stroke-width="2.2"/>
+  <line x1="232" y1="206" x2="405" y2="206" stroke="#059669" stroke-width="2.5"/>
+  <polygon points="405,206 394,201 394,211" fill="#059669"/>
+  <text x="328" y="198" font-size="11" font-weight="600" fill="#047857">Ângulo crítico (α₂ = θc)</text>
+
+  <!-- Ray 3: Total internal reflection -->
+  <line x1="72" y1="296" x2="232" y2="206" stroke="#e11d48" stroke-width="2.6"/>
+  <line x1="232" y1="206" x2="392" y2="296" stroke="#e11d48" stroke-width="2.6"/>
+  <polygon points="392,296 385,286 380,295" fill="#e11d48"/>
+  <text x="296" y="294" font-size="11" font-weight="700" fill="#be123c">Reflexão total (α₃ &gt; θc)</text>
+
+  <!-- Legend box -->
+  <text x="232" y="352" text-anchor="middle" font-size="11.5" fill="#334155">Bandas infravermelhas de operação (25.000–30.000 GHz cada):</text>
+  <rect x="48" y="362" width="112" height="24" rx="4" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="104" y="378" text-anchor="middle" font-size="11" font-weight="600" fill="#92400e">0,85 µm (curta)</text>
+  <rect x="176" y="362" width="112" height="24" rx="4" fill="#dcfce7" stroke="#10b981"/>
+  <text x="232" y="378" text-anchor="middle" font-size="11" font-weight="600" fill="#065f46">1,30 µm (&lt;5%/km)</text>
+  <rect x="304" y="362" width="112" height="24" rx="4" fill="#e0e7ff" stroke="#6366f1"/>
+  <text x="360" y="378" text-anchor="middle" font-size="11" font-weight="600" fill="#3730a3">1,55 µm (EDFA)</text>
+
+  <!-- Right Panel: Multimode vs Single-mode -->
+  <rect x="460" y="54" width="416" height="342" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="668" y="78" text-anchor="middle" font-size="14" font-weight="600" fill="#1e293b">Fibra Multimodo vs. Fibra Monomodo</text>
+
+  <!-- Multimode -->
+  <text x="480" y="106" font-size="13" font-weight="700" fill="#1e293b">Multimodo (núcleo &gt; 50 µm — até ~15 km)</text>
+  <rect x="480" y="116" width="376" height="90" rx="6" fill="#cbd5e1"/>
+  <rect x="480" y="132" width="376" height="58" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.2"/>
+  <!-- Multiple rays -->
+  <polyline points="484,161 540,134 610,188 680,134 750,188 820,134 852,158" fill="none" stroke="#e11d48" stroke-width="2"/>
+  <polyline points="484,161 575,188 670,134 765,188 852,145" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <line x1="484" y1="161" x2="852" y2="161" stroke="#059669" stroke-width="2"/>
+  <text x="668" y="224" text-anchor="middle" font-size="11.5" fill="#475569">Múltiplos ângulos (modos) → dispersão modal em longas distâncias</text>
+
+  <!-- Single-mode -->
+  <text x="480" y="260" font-size="13" font-weight="700" fill="#1e293b">Monomodo (núcleo 8–10 µm — 100 Gbps por 100 km)</text>
+  <rect x="480" y="270" width="376" height="72" rx="6" fill="#cbd5e1"/>
+  <rect x="480" y="298" width="376" height="16" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.2"/>
+  <line x1="484" y1="306" x2="852" y2="306" stroke="#e11d48" stroke-width="3"/>
+  <polygon points="854,306 843,301 843,311" fill="#e11d48"/>
+  <text x="668" y="362" text-anchor="middle" font-size="11.5" fill="#475569">Atua como guia de onda em linha reta → baixíssima atenuação</text>
+  <text x="668" y="382" text-anchor="middle" font-size="11" fill="#64748b">Fonte: LED (multimodo, barato) | Laser semicondutor (monomodo, longa distância)</text>
+</svg>

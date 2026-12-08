@@ -29,10 +29,16 @@ module:
     - path: github.com/imfing/hextra
 
 markup:
-  # allow raw html
+  # allow raw html and native KaTeX passthrough for Hextra math rendering
   goldmark:
     renderer:
       unsafe: true
+    extensions:
+      passthrough:
+        delimiters:
+          block: [['\[', '\]'], ['$$', '$$']]
+          inline: [['\(', '\)'], ['$', '$']]
+        enable: true
 
   # enable hextra syntax highlight
   highlight:

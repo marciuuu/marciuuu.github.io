@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <rect width="900" height="380" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="450" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">Multiplexação: Compartilhando o Meio Físico</text>
+
+  <!-- 1. FDM -->
+  <rect x="24" y="50" width="418" height="148" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="233" y="72" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e293b">FDM (Divisão de Frequência)</text>
+  <line x1="48" y1="162" x2="418" y2="162" stroke="#475569" stroke-width="1.4"/>
+  <path d="M 65 162 Q 100 92 135 162" fill="#3b82f6" opacity="0.3" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 165 162 Q 200 92 235 162" fill="#10b981" opacity="0.3" stroke="#059669" stroke-width="2"/>
+  <path d="M 265 162 Q 300 92 335 162" fill="#f59e0b" opacity="0.3" stroke="#d97706" stroke-width="2"/>
+  <text x="150" y="152" text-anchor="middle" font-size="9.5" fill="#dc2626">guarda</text>
+  <text x="250" y="152" text-anchor="middle" font-size="9.5" fill="#dc2626">guarda</text>
+  <text x="233" y="184" text-anchor="middle" font-size="11" fill="#475569">Subfaixas separadas por bandas de proteção (evitam vazamento)</text>
+
+  <!-- 2. OFDM -->
+  <rect x="458" y="50" width="418" height="148" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="667" y="72" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e293b">OFDM (Subportadoras Ortogonais)</text>
+  <line x1="482" y1="162" x2="852" y2="162" stroke="#475569" stroke-width="1.4"/>
+  <path d="M 520 162 Q 555 88 590 162" fill="#3b82f6" opacity="0.22" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 555 162 Q 590 88 625 162" fill="#10b981" opacity="0.22" stroke="#059669" stroke-width="2"/>
+  <path d="M 590 162 Q 625 88 660 162" fill="#f59e0b" opacity="0.22" stroke="#d97706" stroke-width="2"/>
+  <path d="M 625 162 Q 660 88 695 162" fill="#8b5cf6" opacity="0.22" stroke="#7c3aed" stroke-width="2"/>
+  <path d="M 660 162 Q 695 88 730 162" fill="#ec4899" opacity="0.22" stroke="#db2777" stroke-width="2"/>
+  <text x="667" y="184" text-anchor="middle" font-size="11" fill="#475569">Pico de cada subportadora coincide com o zero das vizinhas (Wi-Fi, 4G, ADSL)</text>
+
+  <!-- 3. TDM -->
+  <rect x="24" y="212" width="418" height="148" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="233" y="234" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e293b">TDM (Divisão de Tempo)</text>
+  <g font-size="12" font-weight="700" text-anchor="middle">
+    <rect x="52" y="264" width="54" height="44" rx="4" fill="#dbeafe" stroke="#2563eb"/><text x="79" y="291" fill="#1e40af">U1</text>
+    <rect x="112" y="264" width="54" height="44" rx="4" fill="#dcfce7" stroke="#059669"/><text x="139" y="291" fill="#065f46">U2</text>
+    <rect x="172" y="264" width="54" height="44" rx="4" fill="#fef3c7" stroke="#d97706"/><text x="199" y="291" fill="#92400e">U3</text>
+    <rect x="238" y="264" width="54" height="44" rx="4" fill="#dbeafe" stroke="#2563eb"/><text x="265" y="291" fill="#1e40af">U1</text>
+    <rect x="298" y="264" width="54" height="44" rx="4" fill="#dcfce7" stroke="#059669"/><text x="325" y="291" fill="#065f46">U2</text>
+    <rect x="358" y="264" width="54" height="44" rx="4" fill="#fef3c7" stroke="#d97706"/><text x="385" y="291" fill="#92400e">U3</text>
+  </g>
+  <text x="233" y="338" text-anchor="middle" font-size="11" fill="#475569">Slots fixos em rodízio síncrono (T1/E1, SONET, GSM) — STDM aloca sob demanda</text>
+
+  <!-- 4. WDM / DWDM -->
+  <rect x="458" y="212" width="418" height="148" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="667" y="234" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e293b">WDM / DWDM (Comprimentos de Onda na Fibra)</text>
+  <!-- Left fibers -->
+  <line x1="482" y1="264" x2="560" y2="286" stroke="#e11d48" stroke-width="3"/>
+  <line x1="482" y1="288" x2="560" y2="288" stroke="#059669" stroke-width="3"/>
+  <line x1="482" y1="312" x2="560" y2="290" stroke="#2563eb" stroke-width="3"/>
+  <!-- Prism / Mux -->
+  <polygon points="560,262 595,288 560,314" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+  <!-- Shared fiber -->
+  <rect x="595" y="280" width="144" height="16" fill="#0f172a" rx="3"/>
+  <line x1="598" y1="284" x2="736" y2="284" stroke="#fb7185" stroke-width="2"/>
+  <line x1="598" y1="288" x2="736" y2="288" stroke="#34d399" stroke-width="2"/>
+  <line x1="598" y1="292" x2="736" y2="292" stroke="#60a5fa" stroke-width="2"/>
+  <!-- Demux -->
+  <polygon points="774,262 739,288 774,314" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+  <!-- Right fibers -->
+  <line x1="774" y1="286" x2="852" y2="264" stroke="#e11d48" stroke-width="3"/>
+  <line x1="774" y1="288" x2="852" y2="288" stroke="#059669" stroke-width="3"/>
+  <line x1="774" y1="290" x2="852" y2="312" stroke="#2563eb" stroke-width="3"/>
+  <text x="667" y="338" text-anchor="middle" font-size="11" fill="#475569">Múltiplas cores (λ₁, λ₂, λ₃...) na mesma fibra — DWDM até 320 canais</text>
+</svg>

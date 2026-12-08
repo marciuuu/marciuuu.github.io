@@ -1,7 +1,7 @@
 ---
-title: "Unveiling Tanenbaum: Chapter 2 – Signals, Media, and Data Transmission"
+title: "Unveiling Tanenbaum: Chapter 2 – The Physical Layer: Signals, Media, and Transmission Infrastructure"
 linkTitle: "Unveiling Tanenbaum: Ch. 2"
-date: 2026-11-01T13:00:00-03:00
+date: 2026-12-08T01:00:00-03:00
 draft: false
 series: ["Desvendando Tanenbaum"]
 tags:
@@ -12,279 +12,236 @@ tags:
   - optical-fiber
   - digital-modulation
   - multiplexing
-summary: "An educational exploration of the physical layer, communication channel limits, and the technologies that carry bits across copper, optical fiber, and electromagnetic waves."
+  - pstn
+  - cellular-networks
+  - satellites
+summary: "A complete technical guide to the Physical Layer from Tanenbaum (6th ed.): guided and wireless media, Fourier, Nyquist, Shannon, modulation, multiplexing, PSTN, 1G–5G cellular networks, HFC/DOCSIS, satellites, and spectrum policy."
 ---
 
-> **Academic Disclaimer and Credits:** This article is an educational and technical synthesis based on Chapter 2 ("The Physical Layer") of *Computer Networks* (6th Edition), by Andrew S. Tanenbaum, Nick Feamster, and David J. Wetherall. The text organizes and explains the concepts with original explanations, without replacing the reading of the original work.
+> **Academic Disclaimer and Credits:** This article is an in-depth educational synthesis based on **Chapter 2 ("The Physical Layer")** of *Computer Networks* (6th Edition), by **Andrew S. Tanenbaum, Nick Feamster, and David J. Wetherall** (pp. 57–124). It organizes the chapter's topics with structured explanations, visual diagrams, and comparison tables for study and engineering review, without replacing the original textbook.
 
-## 1. Bits Do Not Traverse Cables
+## Chapter Roadmap and Position in the Stack
 
-When we send a message, watch a video, or open a webpage, we often picture data traveling across the network as a sequence of zeroes and ones. This representation is convenient for software, but it does not describe what actually traverses the physical medium.
+Starting from the five-layer hybrid reference model introduced in Chapter 1, we begin our bottom-up journey at the **physical layer** — the material and theoretical foundation of computer networks. Its core problem is defining the electrical, optical, electromagnetic, and timing interfaces required to transmit a raw stream of bits from one machine to another over real physical channels.
 
-Cables do not transport abstract numbers. An optical fiber guides pulses of light. A copper pair experiences voltage variations. An antenna radiates electromagnetic waves. In all these cases, the receiver must observe a physical phenomenon and infer which symbols were transmitted.
+This layer addresses how digital information is converted into analog signals (voltages, light pulses, radio waves), transported under fundamental physical constraints (bandwidth, attenuation, distortion, and thermal noise), shared across multiple streams via multiplexing, and deployed at scale in global access and long-haul infrastructures (public telephony, cellular networks, cable TV, and satellites).
 
-This is the fundamental responsibility of the physical layer: establishing how bits are represented, transmitted, and recovered across a real medium. The problem seems simple until we realize that no channel is perfect. Signals attenuate, suffer distortion, pick up noise and interference, and compete for bandwidth with other transmissions.
+> **What remains open for Chapter 3 (Data Link Layer):** The physical layer delivers only a raw bitstream with no integrity guarantees — bits may arrive flipped by noise or interference, and the number of received bits may differ from the number sent. Framing, block-level error detection and correction, flow control, and retransmissions between adjacent nodes belong to the data link layer.
 
-The core thesis of this chapter stems from this constraint: **the speed of a network does not depend solely on the processor or the protocol, but on the physical properties of the channel and the techniques used to exploit its capacity**.
+---
 
-## 2. Every Complex Signal Is Composed of Simpler Components
+## 1. Guided Transmission Media
 
-A square pulse might appear to be an elementary way to represent a bit. In practice, it results from the superposition of many frequencies. Fourier analysis allows any periodic function to be decomposed into a sum of sines and cosines:
+In guided media, the signal is confined along a physical path (metallic wire or glass fiber). Selecting a medium involves trade-offs across bandwidth (Hz, MHz, GHz), delay, cost, and ease of installation and maintenance. Links may operate in **simplex** (one-way), **half-duplex** (two-way, one direction at a time), or **full-duplex** (simultaneous two-way) modes.
 
-$$
-g(t) = \frac{1}{2}c + \sum_{n=1}^{\infty} a_n \sin(2\pi nft) + \sum_{n=1}^{\infty} b_n \cos(2\pi nft)
-$$
+### Persistent Storage (Physical Media)
+Writing data onto magnetic tapes or disks and physically transporting them remains surprisingly competitive in raw throughput.
 
-In this expression, $f = 1/T$ is the fundamental frequency of the periodic signal, while $a_n$ and $b_n$ represent the amplitudes of its harmonics.
+> **Source Example:** A $60 \times 60 \times 60\text{ cm}$ box carrying 1,000 Ultrium tapes (800 TB / 6.4 petabits in the textbook's calculation) delivered overnight across the US achieves an effective bandwidth exceeding **70 Gbps** — or over **1,700 Gbps** for a one-hour trip. Its bottleneck is **latency** (hours or days), making it unsuitable for interactive Web, gaming, or video calls.
 
-The key takeaway for networking is not merely memorizing the mathematical formula. It lies in understanding that a physical channel does not transmit all these frequencies uniformly. Higher-frequency components typically suffer greater attenuation. When higher harmonics vanish, the received pulse loses its sharp edges and becomes significantly harder to distinguish.
+### Twisted Pair (UTP and Shielded)
+Two insulated copper wires (~1 mm) are twisted helically to cancel electromagnetic interference, since parallel wires act as antennas. Signals are carried as the **voltage difference** between both wires, improving noise immunity.
+- **100 Mbps Ethernet** uses 2 of the 4 pairs (one per direction).
+- **1 Gbps Ethernet** uses all 4 pairs simultaneously in both directions, requiring local echo cancellation.
+- Through **Cat 5e / Cat 6**, cabling is predominantly **UTP** (*Unshielded Twisted Pair*); **Cat 7** adds individual pair shielding and an overall outer shield.
 
-```text
-Ideal Signal                After the Channel
+### Coaxial Cable and Power Lines
+- **Coaxial cable:** A stiff copper core surrounded by insulation, a braided cylindrical conductor, and a plastic sheath, supporting up to **6 GHz** with strong noise immunity. The two main impedances are **50 ohms** (digital transmission) and **75 ohms** (analog transmission and cable TV, historically matching 300-ohm dipole antennas via a 4:1 ratio).
+- **Power lines:** Superimpose MHz-range data signals over 50–60 Hz residential AC wiring, reaching at least **500 Mbps**. Because household wiring is untwisted and appliances switching on/off create transient noise, transmissions must avoid licensed bands (such as amateur radio).
 
-+-----+     +-----+             /\        /\
-|     |     |     |            /  \      /  \
-+     +-----+     +      ->   /    \____/    \
-```
+### Optical Fiber
+An optical transmission system consists of a light source (**LED** or **semiconductor laser**), a transmission medium (silica glass core surrounded by lower-refractive-index glass cladding and a protective jacket), and a detector (**photodiode**). Light stays trapped in the core through **total internal reflection** whenever it strikes the core/cladding boundary above the critical angle.
 
-The **analog bandwidth** describes the range of frequencies that the channel can transmit without excessive attenuation. It is measured in Hertz (Hz). This must not be confused with the data rate, which is measured in bits per second (bps). One quantity describes available frequency spectrum; the other describes the amount of digital information transmitted per unit of time.
+![Optical Fiber: Total Internal Reflection and Propagation Modes](/images/tanenbaum-cap-2/fibra-optica-reflexao.svg)
 
-> **Example from the source:** The chapter analyzes the transmission of the ASCII character `b`, represented by `01100010`, across a telephone line with limited bandwidth. As the data rate increases, fewer harmonics can successfully traverse the channel, making the received waveform progressively harder to recognize.
+- **Multimode fiber:** Core diameter $> 50\ \mu\text{m}$; multiple light rays bounce at different angles (modes), causing modal dispersion; typical reach up to ~15 km.
+- **Single-mode fiber:** Core diameter of $8\text{–}10\ \mu\text{m}$ (a few wavelengths), acting as a straight waveguide; achieves **100 Gbps over 100 km without amplification**.
+- **Three infrared operating bands** (25,000–30,000 GHz each): **0.85 µm** (higher attenuation, short distances, GaAs lasers), **1.30 µm**, and **1.55 µm** (loss $< 5\%$ per km; 1.55 µm supports erbium-doped optical amplifiers — EDFA). Attenuation is expressed in dB/km: a power factor of 2 corresponds to $10\log_{10} 2 = 3\text{ dB}$.
+- **Splicing and tuning:** Mechanical connectors lose 10–20% of light; mechanical splices (~5 min) lose ~10%; fusion splices are nearly seamless. Wavelength tuning relies on **Fabry-Perot** or **Mach-Zehnder** interferometers.
+- **Electronic bottleneck & trade-offs:** Photodiode response time limits a single channel to ~100 Gbps, motivating parallel optical channels. In the field, buried fiber (~1 m deep) faces backhoes and rodents; undersea cables face trawlers and giant squid. Fiber is also fragile under tight bends, inherently unidirectional, and requires pricier interfaces than copper.
 
-(Tanenbaum, Feamster, and Wetherall, 6th ed., Section 2.4, pp. 69–73)
-
-### Nyquist Proves That Even an Ideal Channel Has a Limit
-
-Even in the absence of noise, a channel with finite bandwidth cannot support arbitrarily rapid signal variations. For a noiseless low-pass channel of bandwidth $B$ operating with $V$ discrete levels, the Nyquist limit is:
-
-$$
-\text{Maximum Data Rate} = 2B\log_2 V
-$$
-
-Here, $B$ is measured in Hertz and $V$ denotes the number of distinct signal levels used to represent symbols. By increasing $V$, each symbol carries more bits. However, this gain comes at a cost: levels that are spaced closer together become substantially harder to resolve reliably in the presence of noise.
-
-### Shannon Accounts for Real-World Noise
-
-Real channels are always subject to thermal and environmental noise. Shannon related bandwidth $B$ and the signal-to-noise ratio (the ratio of signal power $S$ to noise power $N$):
-
-$$
-C = B\log_2\left(1 + \frac{S}{N}\right)
-$$
-
-The channel capacity $C$ is expressed in bits per second. The signal-to-noise ratio is commonly expressed in decibels (dB):
-
-$$
-\operatorname{SNR}_{dB} = 10\log_{10}\left(\frac{S}{N}\right)
-$$
-
-Nyquist and Shannon answer two distinct fundamental questions. Nyquist demonstrates the impact of bandwidth and discrete signaling levels on an ideal noiseless channel. Shannon establishes the theoretical upper bound for a noisy channel. Neither formula automatically yields the real-world operational speed of an actual network, as practical implementations still contend with encoding overhead, interference, bit errors, and hardware imperfections.
-
-## 3. Copper and Fiber Solve the Same Problem Differently
-
-A guided medium directs signals along a physical transmission path. Twisted pair, coaxial cable, and optical fiber all belong to this category, yet their physical properties differ markedly.
-
-### Twisting Copper Wires Is Not Purely Decorative
-
-Twisted pair cabling uses two insulated copper conductors twisted around each other in a helical pattern. The receiver detects the potential difference (voltage) between them. Because external electromagnetic interference tends to affect both wires almost identically, common-mode noise can be effectively canceled at the receiver.
-
-```text
-Wire A   /\/\/\/\/\/\/\
-Wire B   \/\/\/\/\/\/\/
-```
-
-Different cable categories (e.g., Cat 5e, Cat 6, Cat 6A, Cat 8) specify increasingly strict construction tolerances, higher operating frequencies, and improved shielding. The category rating stamped on a cable jacket is not an isolated guarantee of data rate: transmission distance, connector termination quality, installation practices, and external interference also determine the overall link performance.
-
-Coaxial cable arranges conductors concentrically: a central copper core, an insulating dielectric layer, and an outer conductive braid or foil shield. This geometry provides superior electromagnetic shielding, making coaxial cable historically prominent in cable television systems and HFC (*Hybrid Fiber-Coaxial*) broadband networks.
-
-### In Optical Fiber, Information Travels as Light
-
-An optical fiber consists of a high-refractive-index glass core surrounded by a cladding with a lower refractive index. Under appropriate incidence angles, light remains confined within the core via total internal reflection.
-
-```text
-Cladding
-================================================
-   \      /\      /\      /\      /
-----\----/--\----/--\----/--\----/---- Core
-     \  /    \  /    \  /    \  /
-================================================
-Cladding
-```
-
-In multimode fiber, light rays can propagate along multiple geometric paths (modes), arriving at slightly different times and causing modal dispersion. In single-mode fiber, the core diameter is small enough (typically 8 to 10 microns) that light propagates along a single mode, virtually eliminating modal dispersion and enabling much longer distances at significantly higher data rates.
-
-Optical transmission windows are also critical because silica glass attenuation varies as a function of optical wavelength. Selecting light sources (LEDs vs. semiconductor lasers), photodetectors, and operating wavelengths involves an engineering trade-off among cost, reach, and throughput.
-
-| Criterion | Twisted Pair | Coaxial Cable | Optical Fiber |
+| Criterion | Twisted Pair (UTP Cat 5e/6/7) | Coaxial Cable (50 / 75 ohms) | Optical Fiber (Single-mode / Multimode) |
 |---|---|---|---|
-| Signal Type | Electrical | Electrical | Optical |
-| Electromagnetic Interference | Susceptible | Low due to outer shield | Completely immune |
-| Installation | Simple and inexpensive | Stiffer, moderate complexity | Requires specialized splicing & precision |
-| Typical Reach | Short (up to 100 m) | Short to metropolitan | Long (tens to thousands of km) |
-| Potential Capacity | Moderate | High | Extremely high |
+| **Physical principle** | Differential voltage across twisted copper wires | Central copper core + cylindrical braided shield | Light pulses confined by total internal reflection |
+| **Typical bandwidth** | Tens to hundreds of MHz | Up to 6 GHz | 25,000–30,000 GHz per infrared band (0.85 / 1.30 / 1.55 µm) |
+| **Repeater spacing** | A few km (~100 m in LANs) | Greater than twisted pair | ~50 km long-haul (up to 100 km at 100 Gbps single-mode) |
+| **Noise / EMI immunity** | Moderate (improved with shielding in Cat 7) | Excellent noise immunity | Complete (immune to surges, EMI, and chemical corrosion) |
+| **Primary application** | Telephone local loops (Cat 3), Ethernet LANs | HFC cable TV / DOCSIS networks (75 ohms) | Long-haul backbones, FTTH/PON, high-speed LANs |
 
-Fiber is not universally superior in every scenario: while it delivers unparalleled bandwidth and minimal attenuation, optical transceivers, fusion splicing, and maintenance require specialized tools, rigorous handling, and higher initial capital expenditure.
+---
 
-(Tanenbaum, Feamster, and Wetherall, 6th ed., Section 2.1, pp. 57–64)
+## 2. Wireless Transmission and Spectrum Propagation
 
-## 4. Wireless Is a Shared, Unpredictable Medium
+Beyond supporting mobile devices, wireless links overcome geographic obstacles (mountains, forests, swamps) where cabling is impractical. Modern digital wireless networking traces its roots to the **ALOHA** project (1970s, Norman Abramson, University of Hawaii).
 
-Inside a cable, signals remain relatively well-confined. In wireless communication, radiated energy disperses into the environment, encounters obstacles, and arrives at the receiver via multiple indirect trajectories.
-
-Frequency and wavelength are governed by the fundamental relationship:
+### The Electromagnetic Spectrum
+Moving electrons radiate electromagnetic waves propagating in vacuum at the speed of light ($c \approx 3 \times 10^8\text{ m/s}$, or ~30 cm/ns; roughly $2/3$ as fast in copper or fiber). Frequency ($f$) and wavelength ($\lambda$) obey:
 
 $$
 \lambda f = c
 $$
 
-Where $\lambda$ is the wavelength, $f$ is the frequency, and $c$ is the speed of light in the propagation medium. Different radio spectrum bands exhibit wildly different propagation behaviors, demanding tailored antenna designs, transmission power levels, and modulation schemes.
+As a rule of thumb, with $\lambda$ in meters and $f$ in MHz, $\lambda f \approx 300$ (e.g., $100\text{ MHz} \Rightarrow \lambda \approx 3\text{ m}$; $1,000\text{ MHz} \Rightarrow \lambda \approx 0.3\text{ m}$). The ITU classifies bands from **LF** (*Low Frequency*) to **THF** (*Tremendously High Frequency*). Radio, microwave, infrared, and visible light can be modulated for data; ultraviolet, X-rays, and gamma rays are hard to modulate, fail to penetrate buildings, and are biologically hazardous.
 
-Low-frequency radio waves can diffract around obstacles and follow the curvature of the Earth as ground waves. Microwave transmissions generally require line-of-sight propagation and enable tightly focused directional beams. Infrared and visible light provide highly localized communications, but are easily blocked by opaque physical barriers.
+![Electromagnetic Spectrum and Wireless Propagation Modes](/images/tanenbaum-cap-2/espectro-propagacao.svg)
 
-### The Same Signal Can Arrive Multiple Times
+### Spread Spectrum and UWB
+While narrowband signals ($\Delta f / f \ll 1$) maximize spectral efficiency, spread-spectrum schemes trade bandwidth for resilience against interference and multipath fading:
+- **FHSS (*Frequency Hopping Spread Spectrum*):** Hops across frequencies hundreds of times per second using a pseudo-random sequence; ideal for crowded ISM bands and jamming resistance.
+- **DSSS (*Direct Sequence Spread Spectrum*):** Multiplies data bits by a higher-rate code sequence to spread energy across a wide band, enabling simultaneous sharing (foundation of CDMA, 3G, GPS, and legacy 802.11b).
+- **UWB (*Ultra-WideBand*):** Emits very short, ultra-low-power pulses spanning at least **500 MHz** (or 20% of center frequency), delivering hundreds of Mbps over short distances beneath the noise floor while enabling high-precision ranging.
 
-In indoor and dense urban environments, radio waves reflect off walls, terrain, and buildings. The receiving antenna picks up multiple delayed, phase-shifted copies of the same transmitted signal. Depending on their relative phases, these multipath arrivals can constructively reinforce or destructively cancel each other out. This phenomenon is known as **multipath fading**.
+### Propagation Behavior Across the Spectrum
+- **Radio (VLF, LF, MF, HF, VHF):** Omnidirectional waves that penetrate buildings. Whereas guided media attenuate by a fixed fraction per unit distance (e.g., 20 dB per 100 m in twisted pair), free-space radio drops roughly **6 dB each time distance doubles**. VLF/LF/MF travel as **ground waves** (up to ~1,000 km; AM radio uses MF). HF and VHF refract off the **ionosphere** (100–500 km altitude), enabling intercontinental reach.
+- **Microwaves (> 100 MHz):** Travel nearly in straight lines and can be focused with parabolic dishes. Earth's curvature requires line-of-sight repeaters (~80 km apart for 100 m towers). They suffer **multipath fading** and, above **4 GHz**, rain absorption (carriers keep ~10% spare channels).
+- **Infrared:** Short-range, inexpensive, directional (remote controls), blocked by solid objects.
+- **Free-space optics (Laser):** Point-to-point rooftop links offering high bandwidth, low cost, and license-free operation.
 
-```text
-Transmitter ------ direct path -------> Receiver
-     \                                  /
-      \---- reflection off obstacle ---/
-```
+> **Source Example:** At a European conference, a rooftop laser link worked flawlessly at night but failed every morning at 9 AM: solar heating generated thermal convection currents above the roof, deflecting the laser beam off the photodetector.
 
-Signal power also drops with distance. In free space, power density disperses across an expanding spherical surface following an inverse-square law (or worse in cluttered environments). Consequently, link distance, frequency selection, physical obstacles, and transmission power must be evaluated together.
+---
 
-### Spreading the Spectrum Increases Resilience
+## 3. From Waveforms to Bits: Theory, Modulation, and Multiplexing
 
-In Frequency Hopping Spread Spectrum (FHSS), the transmitter and receiver rapidly switch frequencies in synchrony according to a pseudo-random code sequence. Narrowband interference might disrupt a few frequency hops, but will not interrupt the entire communication link.
-
-In Direct Sequence Spread Spectrum (DSSS), each data bit is combined via XOR with a higher-rate pseudo-random sequence of *chips*, spreading the signal energy across a much wider frequency band. This technique enables the receiver to extract the intended signal even below the background noise floor.
-
-Ultra-Wideband (UWB) uses very short pulses distributed across an extensive frequency band. Its fine temporal resolution makes it exceptionally well-suited for high-precision indoor localization and ranging applications.
-
-(Tanenbaum, Feamster, and Wetherall, 6th ed., Sections 2.2 and 2.3, pp. 64–69)
-
-## 5. Modulation: The Art of Encoding Bits into Physical Signals
-
-The physical layer must choose which observable physical properties to alter in order to carry information: voltage level, amplitude, frequency, phase, or a multidimensional combination thereof.
-
-### Baseband Transmission Uses Direct Signal Levels
-
-In baseband transmission, the signal occupies frequencies starting near zero Hertz. Line codes dictate how binary bitstreams translate into electrical levels and transitions.
-
-In Non-Return-to-Zero (NRZ), distinct voltage levels represent binary zeroes and ones. While conceptually straightforward, long sequences of identical bits produce constant DC voltage with no transitions, making receiver clock recovery notoriously difficult.
-
-In Non-Return-to-Zero Inverted (NRZI), transitions (or the lack thereof) represent binary values. Block codes such as 4B/5B substitute groups of 4 data bits with preselected 5-bit code words to guarantee a sufficient density of signal transitions for robust clock synchronization.
-
-The engineering challenge extends far beyond merely representing zeroes and ones: an effective line code must balance clock synchronization, spectral efficiency, DC baseline drift, and error detection capabilities.
-
-### Passband Modulation Modifies a Carrier Wave
-
-When a channel operates across a specific radio or passband frequency spectrum, digital data modulates a high-frequency carrier wave. Amplitude Shift Keying (ASK) modulates amplitude, Frequency Shift Keying (FSK) modulates frequency, and Phase Shift Keying (PSK) modulates carrier phase.
-
-In Quadrature Phase Shift Keying (QPSK), four discrete phase shifts represent four distinct symbols, encoding two bits per symbol. Quadrature Amplitude Modulation (QAM) simultaneously modulates both amplitude and phase. Denser constellation diagrams carry more bits per symbol, but require a higher signal-to-noise ratio so the receiver can accurately resolve adjacent constellation points.
-
-```text
-Q
-^       *       *
-|
-|
-+-----------------> I
-|
-|       *       *
-```
-
-The symbol rate, measured in baud, denotes how many distinct physical symbols are transmitted per second. If each symbol encodes $k$ bits, the resulting data rate is:
+### Fourier Analysis, Nyquist, and Shannon Limits
+Any periodic signal $g(t)$ with period $T$ and fundamental frequency $f = 1/T$ can be decomposed by a **Fourier Series** into a sum of harmonic sines and cosines:
 
 $$
-\text{bit rate} = \text{symbol rate} \times k
+g(t) = \frac{1}{2}c + \sum_{n=1}^{\infty} a_n \sin(2\pi n f t) + \sum_{n=1}^{\infty} b_n \cos(2\pi n f t)
 $$
 
-Increasing the number of bits per symbol elevates spectral efficiency, but diminishes the noise margin. Modern wireless and wired modems dynamically adjust their modulation schemes according to real-time channel conditions.
+Physical channels act as low-pass filters with cutoff frequency $f_c$ (the $-3\text{ dB}$ half-power point). Harmonics above $f_c$ are attenuated, rounding square pulses. In the textbook's classic example, sending ASCII `"b"` (`01100010`) over a ~3 kHz voice line at 9,600 bps (first harmonic at 1,200 Hz) allows only 2 harmonics through; at 38,400 bps, zero harmonics pass.
 
-### Multiplexing Allows Multiple Data Streams to Share a Single Medium
+Two theorems establish the mathematical ceiling of channel capacity:
 
-Multiplexing enables independent communication flows to share expensive physical infrastructure:
+1. **Nyquist Theorem (noiseless channel):** For bandwidth $B$ (Hz) and $V$ discrete signal levels (requiring $2B$ samples/s):
+   $$
+   \text{Max data rate} = 2B \log_2 V \text{ bits/s}
+   $$
+   *(A noiseless 3 kHz channel with binary signaling $V=2$ is capped at 6,000 bps.)*
 
-- **FDM** separates users across distinct frequency sub-bands;
-- **TDM** allocates dedicated, repeating time slots to each user;
-- **WDM** multiplexes optical signals across distinct wavelengths (colors) of light within a single fiber;
-- **OFDM** divides a wide channel into multiple closely spaced, orthogonal narrowband subcarriers.
+2. **Shannon Capacity (noisy channel):** Relates $B$ to the signal-to-noise ratio $S/N$ (in decibels, $\text{SNR}_{\text{dB}} = 10\log_{10}(S/N)$):
+   $$
+   C = B \log_2\left(1 + \frac{S}{N}\right) \text{ bits/s}
+   $$
+   *(Source example: an ADSL line with $B \approx 1\text{ MHz}$ and $\text{SNR} = 40\text{ dB}$, i.e., $S/N = 10,000$, has a theoretical ceiling just above 13 Mbps — specified in practice up to 12 Mbps.)*
 
-| Technique | Shared Resource | Core Mechanism |
+### Digital Modulation: Baseband and Passband
+Modulation encodes bits into observable physical changes. **Baseband** transmission uses line codes near 0 Hz; **passband** modulation shifts data onto a carrier by varying amplitude (**ASK**), frequency (**FSK**), phase (**BPSK / QPSK**), or both amplitude and phase (**QAM**).
+
+![Digital Modulation: Line Codes and Constellation Diagrams](/images/tanenbaum-cap-2/codigos-linha-constelacao.svg)
+
+- **NRZ (*Non-Return-to-Zero*):** Positive voltage = 1, negative = 0; simple, but long runs of identical bits cause clock drift and DC imbalance.
+- **NRZI (*NRZ Inverted*):** A transition encodes 1; no transition encodes 0 (used in USB).
+- **Manchester:** XORs the clock with data; guarantees clock recovery on every bit, at the cost of double bandwidth (100% overhead; classic Ethernet).
+- **Bipolar / AMI (*Alternate Mark Inversion*):** `0` = 0 V; `1` alternates $+V$ and $-V$ to preserve DC balance.
+- **4B/5B, 8B/10B, and Scrambling:** Map bit blocks to ensure transitions with modest overhead (20% for 4B/5B), or XOR data with a pseudo-random sequence (zero bandwidth overhead) to spread spectral energy.
+- **QPSK and QAM Constellations:** QPSK (4 phases) carries 2 bits/symbol; QAM-16 carries 4 bits/symbol; QAM-64 carries 6 bits/symbol. **Gray coding** ensures adjacent constellation points differ by only 1 bit, minimizing bit errors under noise.
+
+### Multiplexing: FDM, OFDM, TDM, CDMA, and WDM
+To share a single physical medium among multiple flows without destructive interference, the physical layer uses five primary techniques:
+
+![Multiplexing: FDM, OFDM, TDM, and WDM](/images/tanenbaum-cap-2/multiplexacao-fdm-ofdm-tdm-wdm.svg)
+
+- **FDM:** Splits spectrum into sub-bands separated by **guard bands**.
+- **OFDM:** Uses many mathematically orthogonal subcarriers (each peak aligns with its neighbors' nulls), eliminating guard bands; powers Wi-Fi 802.11, 4G, DOCSIS 3.1, and ADSL (as DMT).
+- **TDM vs. STDM:** TDM assigns fixed synchronous time slots (T1/E1, SONET, GSM); **STDM** (*Statistical TDM*) allocates capacity on demand (packet switching).
+- **WDM / DWDM:** Optical FDM over fiber. DWDM narrows channel spacing down to 12.5 GHz, supporting up to **320 channels per fiber** with all-optical amplifiers every 1,000 km.
+- **CDMA:** Assigns each station an orthogonal bipolar ($\pm 1$) **chip sequence** of length $m$ (e.g., Walsh codes):
+  $$
+  S \cdot T \equiv \frac{1}{m} \sum_{i=1}^{m} S_i T_i = 0, \qquad S \cdot S = 1, \qquad S \cdot \overline{S} = -1
+  $$
+  Signals add linearly on the channel; the receiver recovers a station's bit via the normalized inner product with that station's chip sequence.
+
+---
+
+## 4. The Public Switched Telephone Network — PSTN
+
+Stringing private cables across public streets is expensive and generally illegal, so long-haul data networks historically relied on the **PSTN**, originally engineered for ~3,100 Hz analog voice. The combined length of all local loops worldwide equals roughly a thousand round trips to the Moon.
+
+### The Local Loop: Modems, ADSL, and Optical Fiber (PON)
+- **Telephone modems:** Limited to 3,100 Hz; reach **56 kbps** (vs. 33.6 kbps between two analog modems) because the ISP end connects digitally to the end office, eliminating quantization noise on one local loop (8,000 samples/s $\times$ 7 data bits + 1 control bit in the US = 56,000 bps).
+- **xDSL / ADSL:** Partitions 1.1 MHz of twisted pair into **256 subchannels of 4,312.5 Hz** via DMT/OFDM. An analog splitter near the **NID** (*Network Interface Device*) separates voice (**POTS**, 0–4 kHz) from data (> 26 kHz) routed to the **DSLAM** at the end office. Evolved from ADSL/ADSL2+ (up to 24 Mbps) to VDSL2 (200/100 Mbps) and **G.fast** with bonding and FTTdp (~1 Gbps at 100 m).
+- **FTTX / PON (*Passive Optical Network*):** Includes FTTN, FTTdp, FTTC, and **FTTH**. Up to ~100 homes share a fiber to the central office via unpowered passive optical splitters. **GPON** broadcasts encrypted downstream traffic (2.4 Gbps) and coordinates upstream traffic (1.2 or 2.4 Gbps up to 20 km) using synchronized time slots.
+
+### Digital Trunks (PCM, T1/E1, SONET) and Switching
+At the end office, a **codec** digitizes voice via **PCM** (*Pulse Code Modulation*): 8,000 samples/s (every $125\ \mu\text{s}$) quantized into 8-bit logarithmic samples ($\mu$-law or A-law companding, ITU G.711), yielding **64 kbps**.
+- **T1 and E1:** **T1** multiplexes 24 8-bit channels + 1 framing bit = 193 bits every $125\ \mu\text{s}$ (**1.544 Mbps**). European **E1** combines 32 channels (30 data + 2 signaling) = **2.048 Mbps**.
+- **SONET / SDH:** Transmits synchronous **810-byte frames** (9 rows $\times$ 90 columns: 3 columns of section/line overhead + 87 columns of *Synchronous Payload Envelope* — SPE) every $125\ \mu\text{s}$, defining **STS-1 / OC-1 = 51.84 Mbps** gross (49.536 Mbps payload), scaling up to **OC-768 / STM-256 = 39,813.12 Mbps**.
+
+![PSTN: ADSL Architecture and Circuit vs. Packet Switching](/images/tanenbaum-cap-2/pstn-adsl-comutacao.svg)
+
+| Criterion | Circuit Switching | Packet Switching |
 |---|---|---|
-| FDM | Frequency | Each communication flow occupies a dedicated frequency slice |
-| TDM | Time | Each user is allocated periodic, exclusive time slots |
-| WDM | Optical Wavelength | Multiple wavelengths of light concurrently share one fiber core |
-| OFDM | Orthogonal Subcarriers | Data is split across orthogonal parallel narrowband subcarriers |
+| **Call setup** | Required (prior establishment) | Not needed |
+| **Dedicated physical path** | Yes | No |
+| **Every packet follows same route** | Yes | No |
+| **Packets arrive in order** | Yes | No |
+| **Switch failure is fatal** | Yes | No |
+| **Available bandwidth** | Fixed | Dynamic |
+| **When congestion can occur** | At setup time | On every packet |
+| **Potentially wasted bandwidth** | Yes | No |
+| **Store-and-forward transmission** | No | Yes |
+| **Traditional billing** | Per minute | Per byte |
 
-In Code Division Multiple Access (CDMA), multiple transmitters concurrently share both frequency and time by modulating their data with distinct chip sequences. If these chip sequences are mathematically orthogonal, the receiver can compute the cross-correlation of the composite signal with the desired code, extracting a single station's transmission while treating all others as low-level background noise.
+---
 
-For two length-$m$ chip sequences $S$ and $T$, orthogonality is defined as:
+## 5. Cellular Networks, Cable Networks, and Satellites
 
-$$
-S \cdot T = \frac{1}{m}\sum_{i=1}^{m} S_iT_i = 0
-$$
+![Cellular Networks, HFC/DOCSIS Spectrum, and Satellite Orbits](/images/tanenbaum-cap-2/celulas-hfc-satelites.svg)
 
-A dot product of zero indicates zero mutual cross-correlation. In operational commercial systems, multipath propagation, dynamic power control, and timing synchronization make CDMA engineering substantially more demanding than the idealized mathematical formulation.
+### Mobile Telephone Networks (1G to 5G)
+To cope with scarce licensed spectrum, cellular networks divide geography into **cells** (modeled as hexagons) with **frequency reuse** across non-adjacent clusters and subdivision into **microcells** in dense areas. Mobility relies on **handoff** (*hard handoff* breaks before making; *soft handoff* connects to the new base station before releasing the old one) and **paging** to locate devices.
 
-(Tanenbaum, Feamster, and Wetherall, 6th ed., Section 2.4.4, pp. 78–83)
+- **1G (Analog voice):** AMPS (1983, US), 10–20 km cells, 30 kHz channels.
+- **2G (Digital voice — GSM):** Added compression, encryption, and SMS. Managed by **BSC**, **MSC**, **HLR**, and **VLR**, GSM combines FDM and TDM: at 900 MHz it uses 124 pairs of 200 kHz simplex channels, each split into 8 TDM slots (4.615 ms frame; 26 frames = 120 ms multiframe), yielding 13 kbps net voice.
+- **3G (Digital voice and data — WCDMA):** Wideband CDMA (3.84 Mchips/s over 5 MHz channels). On the asynchronous uplink, it uses pseudo-random sequences and **fast power control (1,500 times/s)** to overcome the near-far problem, while facilitating *soft handoff*.
+- **4G LTE (All-packet switching):** Eliminates circuit switching, operating over the IP-based **EPC** (*Evolved Packet Core*: S-GW, MME, P-GW, HSS) with **eNodeB** towers and voice over **VoLTE**.
+- **5G:** Combines smaller cells, **millimeter waves (mmWave, 20–300 GHz)** with highly directional antennas, **Massive MIMO / FD-MIMO**, and **network slicing** powered by SDN and NFV, targeting up to 20 Gbps and ultra-low latency.
 
-## 6. The Last Mile Reveals Engineering Trade-offs
+### Cable Networks: HFC and DOCSIS
+Legacy one-way community antenna TV networks evolved into **HFC (*Hybrid Fiber Coax*)**: optical fiber trunks to neighborhood fiber nodes and shared coaxial drops to homes, coordinated by the **CMTS** (*Cable Modem Termination System*) at the headend.
+- **Frequency allocation (US):** 5–42 MHz (upstream), 54–550 MHz (6 MHz TV channels and FM radio), and 550–750+ MHz (downstream).
+- **DOCSIS:** Evolved through **DOCSIS 3.1** (OFDM, > 1 Gbps downstream) and symmetric Full Duplex. A 6 MHz channel delivers ~27 Mbps net with QAM-64 and ~39 Mbps net with QAM-256.
+- **Shared medium:** Unlike dedicated PSTN twisted pairs, neighbors on the same fiber node share coaxial capacity (operators perform node splits from ~500 down to ~70 homes). Downstream is contention-free (204-byte packets); upstream is noisier and split into TDM **minislots** contested via CDMA or ALOHA with binary exponential backoff. Because all modems hear cable traffic, bidirectional encryption is mandatory.
 
-The theoretical techniques described above converge within the access networks connecting homes, businesses, and mobile endpoints. Every access architecture represents a pragmatic compromise designed to reuse legacy infrastructure or circumvent physical bottlenecks.
+### Communication Satellites (GEO, MEO, and LEO)
+Satellites act as orbital repeaters carrying **transponders** (operating as *bent pipes* or with onboard regeneration) for remote regions, mobile coverage, and wide-area broadcast. Low-cost **VSAT** terminals (antennas $\le 1\text{ m}$, ~1 W) typically communicate with each other via a high-gain ground hub.
 
-### Telephony Reused Legacy Copper Wires
-
-The Public Switched Telephone Network (PSTN) was originally engineered exclusively for 4 kHz analog voice circuits. The local loop connecting customer premises to the central office consisted of unshielded twisted pair copper. Digital Subscriber Line (xDSL) technologies repurposed the higher, unused frequency spectrum on those same copper lines to transmit digital data.
-
-In Asymmetric DSL (ADSL), the available bandwidth is partitioned into discrete subchannels, allocating substantially more capacity to the downlink than the uplink. This asymmetry reflected traditional residential internet usage patterns, which heavily prioritize downloading over uploading.
-
-In modern Fiber To The Home (FTTH) deployments, Passive Optical Networks (PON) dominate the last mile. A passive optical splitter divides a single feeder fiber among dozens of subscribers without requiring active electronic components or power supplies in the field.
-
-```text
-OLT ---- fiber ---- passive splitter ---- ONT 1
-                           |------------- ONT 2
-                           +------------- ONT 3
-```
-
-### Cable Television Evolved into a Data Highway
-
-Hybrid Fiber-Coaxial (HFC) networks integrate optical fiber backbones with neighborhood coaxial distribution drops. The DOCSIS (*Data Over Cable Service Interface Specification*) standard governs how cable modems communicate across this shared medium. Downstream traffic is broadcast across the coaxial branch; in the upstream direction, central equipment must orchestrate subscriber transmissions using time slots to prevent packet collisions.
-
-Unlike dedicated telephone copper pairs, subscribers on an HFC coaxial segment share bandwidth. Realized throughput is inherently contingent upon network provisioning, neighborhood density, and concurrent subscriber utilization.
-
-### Mobile Connectivity Relies on Cellular Reuse and Handover
-
-Cellular networks partition physical geography into discrete radio cells. Because signal power attenuates with distance, frequencies can be safely reused across non-adjacent cells without generating destructive co-channel interference, substantially expanding total network capacity. As a mobile station moves across cell boundaries, the network seamlessly coordinates a **handover** (or handoff) to maintain an uninterrupted session.
-
-Cellular network generations have radically transformed mobile voice, data rates, and core architecture: early systems were analog and circuit-switched; 3G introduced packet data; 4G LTE migrated to an all-IP flat core; and 5G NR leverages massive MIMO beamforming, millimeter-wave spectrum, and software-defined network slicing.
-
-Satellites offer complementary global coverage: Geostationary (GEO) satellites maintain a fixed position relative to the surface of the Earth, but their 35,786 km altitude imposes an unavoidable ~250 ms one-way propagation delay. Low Earth Orbit (LEO) constellations (such as Starlink) orbit at 500–1,200 km, dramatically cutting propagation latency down to tens of milliseconds, at the expense of requiring large orbital constellations and continuous inter-satellite handovers.
-
-(Tanenbaum, Feamster, and Wetherall, 6th ed., Sections 2.5 to 2.8, pp. 83–118)
-
-## 7. Technical Glossary: The Physical Layer
-
-| # | Technical Term | Concise Explanation | Rigorous Technical Definition |
+| Criterion | GEO (Geostationary) | MEO (Medium Earth Orbit) | LEO (Low Earth Orbit) |
 |---|---|---|---|
-| 1 | Bandwidth | Available frequency range | The range of continuous frequencies transmitted across a channel without severe attenuation |
-| 2 | Attenuation | Signal loss over distance | Reduction in signal power/amplitude as electromagnetic energy propagates through a medium |
-| 3 | Harmonic | Sine wave component | A sinusoidal frequency component that is an integer multiple of the fundamental frequency |
-| 4 | Baud | Symbol transmission rate | The number of signal state transitions or physical symbols transmitted per second |
-| 5 | QAM | Amplitude and phase modulation | A modulation scheme encoding digital bits into discrete points across an in-phase/quadrature constellation |
-| 6 | OFDM | Parallel orthogonal subcarriers | A digital multicarrier modulation scheme distributing data over orthogonal, closely spaced subcarriers |
-| 7 | Total Internal Reflection | Light guidance in optical fiber | Optical phenomenon confining light rays within a denser core when incident beyond the critical angle |
-| 8 | WDM | Multiple wavelengths per fiber | Optical frequency multiplexing sending distinct data streams simultaneously over different optical wavelengths |
-| 9 | CDMA | Multiple access via unique codes | Spread spectrum technique separating concurrent transmissions using orthogonal pseudorandom chip sequences |
-| 10 | HFC | Combined fiber and coaxial plant | Hybrid broadband access architecture combining optical fiber backbones with neighborhood coaxial cables |
-| 11 | PON | Passive point-to-multipoint fiber | Optical access network distributing bandwidth to endpoints via unpowered optical splitters |
-| 12 | Handover | Seamless cellular transfer | The automated procedure transferring an active mobile session from one base station/channel to another |
+| **Approximate altitude** | ~35,800 km (equatorial) | ~5,000–15,000 km (GPS: 20,200 km) | Below 2,000 km |
+| **Round-trip latency** | ~270 ms (540 ms via VSAT hub) | 35–85 ms | 40–150 ms (~50 ms typical) |
+| **Satellites for global coverage** | 3 (excluding poles) | ~10 (~30 for GPS) | Dozens to hundreds (66 Iridium, 48 Globalstar) |
+| **Tracking** | Fixed antenna (stationary in sky) | Slow tracking (~6 h orbit) | Fast motion; frequent orbital handoffs |
+| **Typical use** | Satellite TV, rural VSATs | Navigation (GPS) | Mobile voice & Internet backbone (OneWeb, Iridium) |
 
-## 8. Physics Delivers Bits, Not Meaning
+---
 
-The physical layer establishes the immutable physical foundation upon which every subsequent layer of the networking stack operates. Fourier analysis reveals the harmonic composition of periodic signals. Nyquist dictates the theoretical upper bound on signaling speed in an ideal noiseless channel. Shannon defines the absolute mathematical capacity ceiling in the presence of noise.
+## 6. Access Network Comparison and Physical-Layer Policy
 
-Copper, fiber optics, and wireless spectrum are not merely interchangeable pipes: each imposes distinct trade-offs regarding manufacturing cost, signal attenuation, propagation distance, and susceptibility to environmental interference. Digital modulation and multiplexing translate these physical constraints into engineering solutions: determining how many bits can be squeezed into each symbol, how multiple users can share a transmission medium, and how much noise a receiver can tolerate.
+Physical-layer architectures are shaped not only by physics, but also by field reliability, deployment economics, and government regulation:
+- **Reliability comparison:** FCC MBA measurements show cable and DSL reaching at least "two nines" (99% availability), narrowing the historical gap with traditional telephony's "five nines"; satellite and metropolitan wireless remain less reliable.
+- **Spectrum allocation:** Coordinated globally by **ITU-R**, yet governed nationally (e.g., FCC in the US) via multi-billion-dollar auctions (5G bands at 24–49 GHz and C-band 3.7–4.2 GHz) alongside unlicensed bands such as **ISM** (902–928 MHz, 2.4 GHz), **U-NII** (5 GHz), **60 GHz** (oxygen absorption limits range), and TV *white spaces* (~700 MHz). Technologies like **LTE-U** require fair coexistence with Wi-Fi.
+- **Cellular and telephone policy:** Unified 1G standardization in the US enabled immediate nationwide roaming, whereas European fragmentation was only resolved with 2G GSM. The 1984 AT&T breakup created **LATAs**, **LECs**, and **IXCs**, later opened to cross-competition by the 1996 Telecommunications Act alongside virtual carriers (**MVNOs**). Contemporary regulatory issues include **SS7** signaling insecurities and the legal distinction between voice and SMS.
 
-Yet, successfully receiving a stream of bits does not ensure receiving a coherent, meaningful message. The physical layer cannot determine where a message begins or ends, cannot verify whether received bits contain undetected errors, and cannot prevent a fast transmitter from overflowing a slow receiver. Those fundamental problems belong to the layer directly above: the **Data Link Layer**.
+---
 
-> **Study Conclusion:** The physical layer translates abstract digital information into measurable physical phenomena and governs the fundamental limits of communication speed, distance, and reliability. Understanding signals, media, modulation, and multiplexing lays the groundwork for examining the Data Link Layer, which structures raw bitstreams into frames, manages link-level error detection, and coordinates shared access to physical channels.
+## 7. Physical Layer Technical Glossary
+
+| # | Technical Term | Definition Faithful to Source | Textbook Example or Application |
+|---|---|---|---|
+| 1 | **Bandwidth** | Range of frequencies passed without severe attenuation (Hz), or max data rate (bits/s). | Voice phone line capped at 3,100 Hz; ADSL channel at ~1 MHz. |
+| 2 | **SNR (*Signal-to-Noise Ratio*)** | Ratio of signal power ($S$) to thermal noise power ($N$), in dB ($10\log_{10} S/N$). | Short ADSL line with 40 dB SNR ($S/N = 10,000$). |
+| 3 | **Baud Rate** | Number of physical signal changes or symbols transmitted per second. | 2,400-baud modem carrying multiple bits per symbol. |
+| 4 | **QAM** | Passband modulation varying amplitude and phase jointly on a constellation. | QAM-16, QAM-64, and QAM-256 in DOCSIS and ADSL. |
+| 5 | **OFDM** | Multiplexing across narrow, orthogonal subcarriers without guard bands. | Wi-Fi 802.11, 4G LTE, DOCSIS 3.1, and ADSL (DMT). |
+| 6 | **CDMA** | Spread-spectrum access where stations share a band using orthogonal chip codes. | 3G cellular networks (WCDMA) and GPS. |
+| 7 | **PCM** | Analog voice digitization at 8,000 samples/s ($125\ \mu\text{s}$) with 8-bit log quantization (64 kbps). | PSTN end-office codecs (ITU G.711). |
+| 8 | **SONET** | Synchronous optical TDM standard using 810-byte frames every $125\ \mu\text{s}$ (OC-1 = 51.84 Mbps). | Long-haul optical carrier trunks. |
+| 9 | **HFC** | Cable architecture pairing optical fiber trunks to neighborhood nodes with shared coax drops. | Broadband Internet access via DOCSIS. |
+| 10 | **Handoff (Handover)** | Transferring an active mobile session between base stations as the user moves. | *Soft handoff* in 3G CDMA and *hard handoff* in FDM systems. |
+
+---
+
+> **Closing Synthesis:** The physical layer establishes that all digital communication depends on translating bits into analog signals over guided or unguided media within unbreakable mathematical limits set by Fourier, Nyquist, and Shannon. Line codes, multilevel modulation (QAM), multiplexing (FDM, OFDM, TDM, CDMA, WDM), and global access infrastructures (PSTN/ADSL/PON, 1G–5G, HFC/DOCSIS, and satellites) optimize these physical channels under economic and regulatory constraints. Because the physical layer provides no guarantees of bit integrity, framing, or flow control, those challenges directly motivate the **Data Link Layer** in Chapter 3.

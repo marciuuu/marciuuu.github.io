@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 410" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <rect width="900" height="410" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="450" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">PSTN: Arquitetura ADSL e Comutação de Circuitos vs. Pacotes</text>
+
+  <!-- Top: ADSL Architecture -->
+  <rect x="24" y="48" width="852" height="148" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="450" y="70" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e293b">Arquitetura ADSL no Circuito Terminal (Local Loop)</text>
+
+  <!-- Home side -->
+  <rect x="44" y="88" width="110" height="36" rx="6" fill="#eff6ff" stroke="#3b82f6"/>
+  <text x="99" y="110" text-anchor="middle" font-size="12" font-weight="600" fill="#1e40af">Telefone (POTS)</text>
+  <rect x="44" y="136" width="110" height="36" rx="6" fill="#ecfdf5" stroke="#10b981"/>
+  <text x="99" y="158" text-anchor="middle" font-size="12" font-weight="600" fill="#065f46">Modem ADSL</text>
+
+  <!-- Splitter & NID -->
+  <rect x="190" y="106" width="90" height="48" rx="6" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="235" y="126" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">Divisor</text>
+  <text x="235" y="142" text-anchor="middle" font-size="10.5" fill="#92400e">+ NID</text>
+  <line x1="154" y1="106" x2="190" y2="122" stroke="#3b82f6" stroke-width="2"/>
+  <line x1="154" y1="154" x2="190" y2="138" stroke="#10b981" stroke-width="2"/>
+
+  <!-- Copper pair -->
+  <line x1="280" y1="130" x2="540" y2="130" stroke="#b45309" stroke-width="3"/>
+  <text x="410" y="118" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">Circuito Terminal (Par Trançado Cat 3)</text>
+  <text x="410" y="148" text-anchor="middle" font-size="10.5" fill="#475569">0–4 kHz: Voz | 26 kHz–1,1 MHz: 256 subcanais DMT/OFDM</text>
+
+  <!-- Central Office -->
+  <rect x="540" y="106" width="90" height="48" rx="6" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="585" y="126" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">Divisor</text>
+  <text x="585" y="142" text-anchor="middle" font-size="10.5" fill="#92400e">Central</text>
+
+  <rect x="668" y="88" width="186" height="36" rx="6" fill="#eff6ff" stroke="#3b82f6"/>
+  <text x="761" y="110" text-anchor="middle" font-size="12" font-weight="600" fill="#1e40af">Estação Final → PSTN (Voz)</text>
+  <rect x="668" y="136" width="186" height="36" rx="6" fill="#ecfdf5" stroke="#10b981"/>
+  <text x="761" y="158" text-anchor="middle" font-size="12" font-weight="600" fill="#065f46">DSLAM → Internet (ISP)</text>
+  <line x1="630" y1="122" x2="668" y2="106" stroke="#3b82f6" stroke-width="2"/>
+  <line x1="630" y1="138" x2="668" y2="154" stroke="#10b981" stroke-width="2"/>
+
+  <!-- Bottom Left: Circuit Switching -->
+  <rect x="24" y="212" width="418" height="176" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="233" y="234" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e293b">Comutação de Circuitos</text>
+  <g font-size="11" font-weight="600" fill="#475569" text-anchor="middle">
+    <text x="68" y="254">Origem</text><text x="178" y="254">Switch 1</text><text x="288" y="254">Switch 2</text><text x="398" y="254">Destino</text>
+  </g>
+  <g stroke="#cbd5e1" stroke-width="1.5">
+    <line x1="68" y1="260" x2="68" y2="374"/><line x1="178" y1="260" x2="178" y2="374"/>
+    <line x1="288" y1="260" x2="288" y2="374"/><line x1="398" y1="260" x2="398" y2="374"/>
+  </g>
+  <!-- Call setup -->
+  <line x1="68" y1="270" x2="398" y2="300" stroke="#d97706" stroke-width="2" stroke-dasharray="5,3"/>
+  <line x1="398" y1="300" x2="68" y2="324" stroke="#d97706" stroke-width="2" stroke-dasharray="5,3"/>
+  <text x="233" y="280" text-anchor="middle" font-size="10.5" font-weight="600" fill="#b45309">1. Estabelecimento de chamada</text>
+  <!-- Continuous data -->
+  <polygon points="68,328 398,354 398,370 68,344" fill="#3b82f6" opacity="0.35" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="233" y="352" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e40af">2. Fluxo contínuo dedicado</text>
+
+  <!-- Bottom Right: Packet Switching -->
+  <rect x="458" y="212" width="418" height="176" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="667" y="234" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e293b">Comutação de Pacotes (Store-and-Forward)</text>
+  <g font-size="11" font-weight="600" fill="#475569" text-anchor="middle">
+    <text x="502" y="254">Origem</text><text x="612" y="254">Roteador 1</text><text x="722" y="254">Roteador 2</text><text x="832" y="254">Destino</text>
+  </g>
+  <g stroke="#cbd5e1" stroke-width="1.5">
+    <line x1="502" y1="260" x2="502" y2="374"/><line x1="612" y1="260" x2="612" y2="374"/>
+    <line x1="722" y1="260" x2="722" y2="374"/><line x1="832" y1="260" x2="832" y2="374"/>
+  </g>
+  <!-- Packet 1 hop by hop -->
+  <polygon points="502,268 612,282 612,294 502,280" fill="#10b981" opacity="0.45" stroke="#059669"/>
+  <polygon points="612,294 722,308 722,320 612,306" fill="#10b981" opacity="0.45" stroke="#059669"/>
+  <polygon points="722,320 832,334 832,346 722,332" fill="#10b981" opacity="0.45" stroke="#059669"/>
+  <!-- Packet 2 hop by hop -->
+  <polygon points="502,282 612,296 612,308 502,294" fill="#6366f1" opacity="0.45" stroke="#4f46e5"/>
+  <polygon points="612,308 722,322 722,334 612,320" fill="#6366f1" opacity="0.45" stroke="#4f46e5"/>
+  <polygon points="722,334 832,348 832,360 722,346" fill="#6366f1" opacity="0.45" stroke="#4f46e5"/>
+  <text x="667" y="370" text-anchor="middle" font-size="10.5" fill="#475569">Envio imediato sem reserva prévia; cada nó armazena e reencaminha</text>
+</svg>

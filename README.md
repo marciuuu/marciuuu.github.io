@@ -1,79 +1,65 @@
-# Hextra Starter Template
+# log.simples
 
-[![Deploy Hugo site to Pages](https://github.com/imfing/hextra-starter-template/actions/workflows/pages.yaml/badge.svg)](https://github.com/imfing/hextra-starter-template/actions/workflows/pages.yaml)
-[![Netlify Status](https://api.netlify.com/api/v1/badges/6e83fd88-5ffe-4808-9689-c0f3b100bfe3/deploy-status)](https://app.netlify.com/sites/hextra-starter-template/deploys)
-![Vercel Deployment Status](https://img.shields.io/github/deployments/imfing/hextra-starter-template/production?logo=vercel&logoColor=white&label=vercel&labelColor=black&link=https%3A%2F%2Fhextra-starter-template.vercel.app%2F)
+[![Deploy Hugo site to Pages](https://github.com/marciuuu/marciuuu.github.io/actions/workflows/pages.yaml/badge.svg)](https://github.com/marciuuu/marciuuu.github.io/actions/workflows/pages.yaml)
 
+**Registros sobre tecnologia, segurança e aprendizados.**
 
-🐣 Minimal template for getting started with [Hextra](https://github.com/imfing/hextra)
+Este repositório hospeda o código-fonte do [**log.simples**](https://marciuuu.github.io/), um blog técnico e base de conhecimento pessoal voltado para **Blue Team, Security Operations, Cibersegurança, Redes de Computadores, Linux, Windows, Desenvolvimento** e estudos estruturados (incluindo séries aprofundadas como *Desvendando Tanenbaum*).
 
-![hextra-template](https://github.com/imfing/hextra-starter-template/assets/5097752/c403b9a9-a76c-47a6-8466-513d772ef0b7)
+- **Site publicado:** [marciuuu.github.io](https://marciuuu.github.io/)
+- **Idiomas:** Português do Brasil (`pt-br`, padrão na raiz) e Inglês (`en`, em `/en/`)
 
-[🌐 Demo ↗](https://imfing.github.io/hextra-starter-template/)
+---
 
-## Quick Start
+## Estrutura do Projeto
 
-Use this template to create your own repository:
-
-<img src="https://docs.github.com/assets/cb-77734/mw-1440/images/help/repository/use-this-template-button.webp" width=400 />
-
-You can also quickly start developing using the following online development environment:
-
-- [GitHub Codespaces](https://github.com/codespaces)
-
-    [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/imfing/hextra-starter-template)
-
-    Create a new codespace and follow the [Local Development](#local-development) to launch the preview
-
-
-## Deployment
-
-### GitHub Pages
-
-A GitHub Actions workflow is provided in [`.github/workflows/pages.yaml`](./.github/workflows/pages.yaml) to [publish to GitHub Pages](https://github.blog/changelog/2022-07-27-github-pages-custom-github-actions-workflows-beta/) for free. 
-
-For details, see [Publishing with a custom GitHub Actions workflow](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#publishing-with-a-custom-github-actions-workflow).
-
-Note: in the settings, make sure to set the Pages deployment source to **GitHub Actions**:
-
-<img src="https://github.com/imfing/hextra-starter-template/assets/5097752/99676430-884e-42ab-b901-f6534a0d6eee" width=600 />
-
-[Run the workflow manually](https://docs.github.com/en/actions/using-workflows/manually-running-a-workflow) if it's not triggered automatically.
-
-### Netlify
-
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/imfing/hextra-starter-template)
-
-### Vercel
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fimfing%2Fhextra-starter-template&env=HUGO_VERSION)
-
-Override the configuration:
-
-<img src="https://github.com/imfing/hextra-starter-template/assets/5097752/e2e3cecd-c884-47ec-b064-14f896fee08d" width=600 />
-
-## Local Development
-
-Pre-requisites: [Hugo](https://gohugo.io/getting-started/installing/), [Go](https://golang.org/doc/install) and [Git](https://git-scm.com)
-
-```shell
-# Clone the repo
-git clone https://github.com/imfing/hextra-starter-template.git
-
-# Change directory
-cd hextra-starter-template
-
-# Start the server
-hugo mod tidy
-hugo server --logLevel debug --disableFastRender -p 1313
+```text
+.
+├── .github/workflows/pages.yaml   # Pipeline de build e deploy automático no GitHub Pages
+├── content/
+│   ├── _index.md / _index.en.md   # Página inicial editorial (PT / EN)
+│   ├── blog/                      # Artigos técnicos e séries de estudo
+│   ├── about/                     # Apresentação do autor e propósito do site
+│   ├── archive/                   # Arquivo cronológico das publicações
+│   ├── off-topic/                 # Carreira, faculdade, produtividade e reflexões
+│   └── knowledge/                 # Base de conhecimento hierárquica (em construção)
+├── i18n/                          # Traduções de interface e menus (pt-br / en)
+├── layouts/                       # Sobrescritas locais de templates (home editorial)
+├── static/images/                 # Diagramas técnicos em SVG e mídia estática
+└── hugo.yaml                      # Configuração global, idiomas, taxonomias e KaTeX
 ```
 
-### Update theme
+## Stack Técnica
 
-```shell
-hugo mod get -u
+- **Gerador estático:** [Hugo Extended](https://gohugo.io/) (`0.169.0`)
+- **Tema:** [Hextra](https://github.com/imfing/hextra) via Hugo Modules (`go.mod`)
+- **Recursos ativos:** multilíngue (PT/EN), busca local, alternância de tema claro/escuro, renderização de fórmulas matemáticas com KaTeX, taxonomia de `series` e links diretos de edição (`editURL`)
+- **Hospedagem e CI/CD:** GitHub Pages com deploy automático a cada push na branch `main` via GitHub Actions
+
+## Execução Local
+
+Pré-requisitos: [Hugo Extended](https://gohugo.io/installation/), [Go](https://go.dev/dl/) e [Git](https://git-scm.com/).
+
+```bash
+# Clonar o repositório
+git clone https://github.com/marciuuu/marciuuu.github.io.git
+cd marciuuu.github.io
+
+# Sincronizar módulos do tema
 hugo mod tidy
+
+# Iniciar servidor local (incluindo rascunhos)
+hugo server -D --port 1313
 ```
 
-See [Update modules](https://gohugo.io/hugo-modules/use-modules/#update-modules) for more details.
+O site ficará acessível em `http://localhost:1313/`.
 
+### Build de Produção
+
+```bash
+hugo --gc --minify
+```
+
+## Licença
+
+Distribuído sob a licença MIT. Consulte o arquivo [`LICENSE`](./LICENSE) para mais detalhes.
