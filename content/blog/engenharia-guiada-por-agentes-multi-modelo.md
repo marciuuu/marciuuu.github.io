@@ -22,7 +22,7 @@ Usar modelos de linguagem em "modo chat" funciona bem para scripts descartáveis
 
 O objetivo deste laboratório foi responder a uma pergunta prática: **é possível estruturar um fluxo pessoal de desenvolvimento guiado por agentes com rigor de produção, controle de segurança e independência de fornecedor — sem depender de prompts gigantes nem gastar cota de forma desproporcional?**
 
-A seguir estão a arquitetura que montei (`ai-engineering-kit`, mantido como kit pessoal privado), as regras operacionais que fizeram diferença, as evidências coletadas em laboratório e num MVP financeiro real, e os números de consumo medidos no processo.
+A seguir estão a arquitetura que montei (`ai-engineering-kit`, mantido como kit pessoal privado), as regras operacionais que fizeram diferença, as evidências coletadas na validação em um MVP financeiro real e os números de consumo medidos no processo.
 
 ---
 
@@ -95,23 +95,9 @@ Tratar todo código com o mesmo nível de cerimônia gera atrito desnecessário;
 
 ---
 
-## 4. Validação em Laboratório: Evidências Reais
+## 4. Validação em Laboratório: Evidências em um Backend Financeiro Real
 
-Para não avaliar o fluxo apenas por impressão subjetiva, submeti o ecossistema a dois níveis de validação: um experimento controlado de segurança e um backend financeiro real.
-
-### Experimento 1 — Teste do Erro Proposital (`sandbox-test`)
-Montei um parser Python intencionalmente vulnerável (`parser_openvas_buggy.py`) com quatro defeitos clássicos de engenharia e AppSec, e submeti o arquivo à auditoria do `code-reviewer`.
-
-O agente **bloqueou o código** detectando **4 de 4 falhas** sem dicas prévias:
-1. Chave de API *hardcoded* no código-fonte;
-2. Vulnerabilidade de *Command Injection* via invocação com `shell=True`;
-3. Função monolítica sem tratamento de erros ou validação de entrada;
-4. Ausência completa de testes automatizados.
-
-Esse primeiro teste confirmou que os playbooks destilados (< 140 linhas) eram suficientes para disparar bloqueios objetivos pelo Teste do Sim/Não, sem depender de livros inteiros no contexto.
-
-### Experimento 2 — Backend Financeiro Real (Java 21 + Spring Boot + PostgreSQL)
-O teste decisivo veio no desenvolvimento de um **MVP financeiro de alto rigor** em **Java 21**, **Spring Boot**, **PostgreSQL** e **`JdbcClient`**, com requisitos reais de produção:
+Para não avaliar o fluxo apenas por impressão subjetiva, submeti o ecossistema ao desenvolvimento de um **MVP financeiro de alto rigor** em **Java 21**, **Spring Boot**, **PostgreSQL** e **`JdbcClient`**, com requisitos reais de produção:
 
 - Autenticação com **JWT** + **refresh token opaco com detecção de reuso**;
 - *Rate limiting* em endpoints sensíveis;

@@ -23,7 +23,7 @@ Using language models in "chat mode" works well for throwaway scripts and short 
 
 The goal of this lab was to answer a practical question: **is it possible to build a personal, agent-driven development workflow with production-grade rigor, security controls, and vendor independence — without relying on massive prompts or burning through model quotas?**
 
-Below is the architecture I built (`ai-engineering-kit`, maintained as a private personal kit), the operational rules that actually moved the needle, the evidence collected in controlled tests and a real financial backend MVP, and the real quota numbers measured along the way.
+Below is the architecture I built (`ai-engineering-kit`, maintained as a private personal kit), the operational rules that actually moved the needle, the evidence collected while validating the workflow on a real financial backend MVP, and the real quota numbers measured along the way.
 
 ---
 
@@ -96,23 +96,9 @@ Applying maximum ceremony to trivial code creates unnecessary friction; skipping
 
 ---
 
-## 4. Lab Validation: Real Evidence
+## 4. Lab Validation: Evidence from a Real Financial Backend
 
-To avoid judging the workflow on gut feeling, I validated the ecosystem at two levels: a controlled security benchmark and a real financial backend.
-
-### Experiment 1 — Intentional Bug Test (`sandbox-test`)
-I built an intentionally vulnerable Python parser (`parser_openvas_buggy.py`) containing four classic engineering and AppSec defects, then handed it to `code-reviewer`.
-
-The agent **blocked the code**, catching **4 out of 4 defects** with zero hints:
-1. Hardcoded API key in source code;
-2. Command Injection vulnerability via `shell=True`;
-3. Monolithic function with no error handling or input validation;
-4. Complete absence of automated tests.
-
-This confirmed that distilled playbooks (< 140 lines) were enough to trigger objective Yes/No rejections without loading whole textbooks into context.
-
-### Experiment 2 — Real Financial Backend MVP (Java 21 + Spring Boot + PostgreSQL)
-The real stress test came while building a **high-rigor financial MVP** in **Java 21**, **Spring Boot**, **PostgreSQL**, and **`JdbcClient`**, featuring production constraints:
+To avoid judging the workflow on gut feeling, I put the ecosystem through the development of a **high-rigor financial MVP** in **Java 21**, **Spring Boot**, **PostgreSQL**, and **`JdbcClient`**, featuring production constraints:
 
 - **JWT authentication** + **opaque refresh tokens with reuse detection**;
 - *Rate limiting* on sensitive endpoints;
