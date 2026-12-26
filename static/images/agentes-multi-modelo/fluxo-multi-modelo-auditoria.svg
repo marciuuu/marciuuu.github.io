@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6d28d9"/>
+    </marker>
+    <marker id="arr-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="900" height="460" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="450" y="32" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">Pipeline Multi-Modelo: Sessão Limpa, Auditoria Cruzada e Consumo Real</text>
+
+  <!-- LANE 1: Claude Sonnet -->
+  <rect x="24" y="50" width="852" height="100" rx="8" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.2"/>
+  <rect x="24" y="50" width="166" height="100" rx="8" fill="#ede9fe" stroke="#c4b5fd" stroke-width="1.2"/>
+  <text x="107" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">Arquiteto Cirúrgico</text>
+  <text x="107" y="94" text-anchor="middle" font-size="11" font-weight="600" fill="#6d28d9">Claude Sonnet</text>
+  <rect x="38" y="108" width="138" height="28" rx="5" fill="#ffffff" stroke="#c4b5fd" stroke-width="1"/>
+  <text x="107" y="126" text-anchor="middle" font-size="10" font-weight="600" fill="#5b21b6">~5% cota sem. (enxuta)</text>
+
+  <!-- Step 1: Grill-me + SPEC -->
+  <rect x="206" y="64" width="184" height="72" rx="6" fill="#ffffff" stroke="#8b5cf6" stroke-width="1.4"/>
+  <text x="298" y="83" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">1. Descoberta &amp; Spec</text>
+  <text x="298" y="100" text-anchor="middle" font-size="10.5" fill="#475569">Grill-me (5–8 perguntas)</text>
+  <text x="298" y="116" text-anchor="middle" font-size="10.5" fill="#475569">Gera SPEC.md e TASKS.md</text>
+
+  <!-- Step 3B: Critical Audit (Claude) -->
+  <rect x="448" y="64" width="204" height="72" rx="6" fill="#ffffff" stroke="#8b5cf6" stroke-width="1.4" stroke-dasharray="5,3"/>
+  <text x="550" y="83" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b21b6">3B. Auditoria Crítica (A/B)</text>
+  <text x="550" y="100" text-anchor="middle" font-size="10.5" fill="#475569">Crash/OOM: trava presa 24h</text>
+  <text x="550" y="116" text-anchor="middle" font-size="10.5" fill="#475569">Fallback withoutTransaction()</text>
+
+  <!-- LANE 2: Gemini Neon Médio -->
+  <rect x="24" y="162" width="852" height="100" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.2"/>
+  <rect x="24" y="162" width="166" height="100" rx="8" fill="#dbeafe" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="107" y="188" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">Fábrica de Execução</text>
+  <text x="107" y="206" text-anchor="middle" font-size="11" font-weight="600" fill="#1d4ed8">Gemini Neon Médio</text>
+  <rect x="38" y="220" width="138" height="28" rx="5" fill="#ffffff" stroke="#93c5fd" stroke-width="1"/>
+  <text x="107" y="238" text-anchor="middle" font-size="10" font-weight="600" fill="#1e40af">~2–3% cota sem. / tarefa</text>
+
+  <!-- Step 2: Dev + TDD -->
+  <rect x="206" y="176" width="206" height="72" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+  <text x="309" y="195" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">2. Implementação (/dev)</text>
+  <text x="309" y="212" text-anchor="middle" font-size="10.5" fill="#475569">TDD proporcional (Red→Green→Ref)</text>
+  <text x="309" y="228" text-anchor="middle" font-size="10.5" fill="#475569">Código + testes com Testcontainers</text>
+
+  <!-- Step 4: Fix + QA -->
+  <rect x="676" y="176" width="186" height="72" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="769" y="195" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">4. Correção &amp; QA (/qa)</text>
+  <text x="769" y="212" text-anchor="middle" font-size="10.5" fill="#1e40af">Fencing token (reservationId)</text>
+  <text x="769" y="228" text-anchor="middle" font-size="10.5" fill="#047857">276 testes · rollback COUNT=0</text>
+
+  <!-- LANE 3: Codex CLI -->
+  <rect x="24" y="274" width="852" height="100" rx="8" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.2"/>
+  <rect x="24" y="274" width="166" height="100" rx="8" fill="#d1fae5" stroke="#6ee7b7" stroke-width="1.2"/>
+  <text x="107" y="300" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">Auditor Diário</text>
+  <text x="107" y="318" text-anchor="middle" font-size="11" font-weight="600" fill="#047857">Codex CLI (GPT-6 Luna)</text>
+  <rect x="38" y="332" width="138" height="28" rx="5" fill="#ffffff" stroke="#6ee7b7" stroke-width="1"/>
+  <text x="107" y="350" text-anchor="middle" font-size="10" font-weight="600" fill="#065f46">~88K tok (~1–2% mês)</text>
+
+  <!-- Step 3A: Static Independent Audit (Codex) -->
+  <rect x="448" y="288" width="204" height="72" rx="6" fill="#ffffff" stroke="#059669" stroke-width="1.4"/>
+  <text x="550" y="307" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065f46">3A. Auditoria Cruzada</text>
+  <text x="550" y="324" text-anchor="middle" font-size="10.5" fill="#475569">Race condition (releaseInProgress)</text>
+  <text x="550" y="340" text-anchor="middle" font-size="10.5" fill="#475569">Expiração TTL → REVIEW.md</text>
+
+  <!-- Flow Arrows -->
+  <!-- 1 -> 2 -->
+  <line x1="298" y1="136" x2="298" y2="173" stroke="#334155" stroke-width="1.8" marker-end="url(#arr-dark)"/>
+  <rect x="306" y="145" width="112" height="18" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.8"/>
+  <text x="362" y="158" text-anchor="middle" font-size="9.5" font-weight="600" fill="#334155">commit + sessão limpa</text>
+
+  <!-- 2 -> 3A (down-right) -->
+  <path d="M 412 224 L 430 224 L 430 324 L 445 324" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-emerald)"/>
+
+  <!-- 2 -> 3B (up-right) -->
+  <path d="M 412 198 L 430 198 L 430 100 L 445 100" fill="none" stroke="#6d28d9" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arr-violet)"/>
+
+  <!-- 3A -> 4 (up-right) -->
+  <path d="M 652 324 L 664 324 L 664 226 L 673 226" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-emerald)"/>
+
+  <!-- 3B -> 4 (down-right) -->
+  <path d="M 652 100 L 664 100 L 664 198 L 673 198" fill="none" stroke="#6d28d9" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arr-violet)"/>
+
+  <!-- Bottom Bar: Git Truth & Context Hygiene -->
+  <rect x="24" y="390" width="852" height="52" rx="8" fill="#1e293b"/>
+  <text x="450" y="412" text-anchor="middle" font-size="12" font-weight="700" fill="#f8fafc">Fonte de Verdade no Git + Context Hygiene</text>
+  <text x="450" y="430" text-anchor="middle" font-size="11" fill="#cbd5e1">Commit de docs/ entre fases · Sessão limpa (&lt; 50–60% de contexto) · AGENTS.md permite trocar modelo sem perder estado</text>
+</svg>
